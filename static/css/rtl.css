@@ -1,0 +1,229 @@
+/* RTL (Right-to-Left) Support for Hebrew */
+
+[dir="rtl"] {
+    /* Text alignment */
+    text-align: right;
+}
+
+[dir="rtl"] .text-left {
+    text-align: right;
+}
+
+[dir="rtl"] .text-right {
+    text-align: left;
+}
+
+/* Flex direction */
+[dir="rtl"] .flex-row {
+    flex-direction: row-reverse;
+}
+
+/* Margins and paddings */
+[dir="rtl"] .ml-auto {
+    margin-left: 0;
+    margin-right: auto;
+}
+
+[dir="rtl"] .mr-auto {
+    margin-right: 0;
+    margin-left: auto;
+}
+
+/* Heat meter - fill from right */
+[dir="rtl"] .heat-bar-fill {
+    transform-origin: right center;
+}
+
+[dir="rtl"] .heat-bar {
+    direction: rtl;
+}
+
+/* Tor circuit - reverse direction */
+[dir="rtl"] #tor-circuit {
+    flex-direction: row-reverse;
+}
+
+[dir="rtl"] .tor-connection-line.active::after {
+    animation: packet-flow-rtl 1s infinite linear;
+}
+
+@keyframes packet-flow-rtl {
+    0% { right: 0; left: auto; }
+    100% { right: 100%; left: auto; }
+}
+
+/* Progress bars */
+[dir="rtl"] .progress-bar {
+    direction: rtl;
+}
+
+[dir="rtl"] .progress-bar-fill {
+    transform-origin: right center;
+}
+
+/* Dialogue bubbles */
+[dir="rtl"] .dialogue-bubble.agent {
+    margin-right: auto;
+    margin-left: 0;
+    border-bottom-right-radius: 12px;
+    border-bottom-left-radius: 4px;
+}
+
+[dir="rtl"] .dialogue-bubble.player {
+    margin-left: auto;
+    margin-right: 0;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 4px;
+}
+
+/* Icons positioning */
+[dir="rtl"] .icon-left {
+    margin-left: 8px;
+    margin-right: 0;
+}
+
+[dir="rtl"] .icon-right {
+    margin-right: 8px;
+    margin-left: 0;
+}
+
+/* Arrows */
+[dir="rtl"] .arrow-right::after {
+    content: '←';
+}
+
+[dir="rtl"] .arrow-left::after {
+    content: '→';
+}
+
+/* Numbers stay LTR (standard for Hebrew technical content) */
+[dir="rtl"] .number,
+[dir="rtl"] .credits-value,
+[dir="rtl"] .heat-value,
+[dir="rtl"] input[type="number"] {
+    direction: ltr;
+    text-align: left;
+}
+
+/* Code blocks stay LTR */
+[dir="rtl"] pre,
+[dir="rtl"] code,
+[dir="rtl"] .font-mono {
+    direction: ltr;
+    text-align: left;
+}
+
+/* Terminal output stays LTR */
+[dir="rtl"] .terminal-output {
+    direction: ltr;
+    text-align: left;
+}
+
+/* Form elements */
+[dir="rtl"] label {
+    text-align: right;
+}
+
+[dir="rtl"] input[type="text"],
+[dir="rtl"] input[type="email"],
+[dir="rtl"] textarea {
+    text-align: right;
+}
+
+/* Dropdown menus */
+[dir="rtl"] select {
+    text-align: right;
+    padding-right: 12px;
+    padding-left: 32px;
+}
+
+/* Lists */
+[dir="rtl"] ul,
+[dir="rtl"] ol {
+    padding-right: 20px;
+    padding-left: 0;
+}
+
+/* Border adjustments */
+[dir="rtl"] .border-l {
+    border-left: none;
+    border-right: 1px solid;
+}
+
+[dir="rtl"] .border-r {
+    border-right: none;
+    border-left: 1px solid;
+}
+
+/* Rounded corners */
+[dir="rtl"] .rounded-l {
+    border-radius: 0 4px 4px 0;
+}
+
+[dir="rtl"] .rounded-r {
+    border-radius: 4px 0 0 4px;
+}
+
+/* Grid layouts remain the same */
+[dir="rtl"] .grid {
+    direction: rtl;
+}
+
+/* Tooltips */
+[dir="rtl"] .tooltip-left {
+    right: auto;
+    left: 100%;
+}
+
+[dir="rtl"] .tooltip-right {
+    left: auto;
+    right: 100%;
+}
+
+/* Marketplace items */
+[dir="rtl"] .marketplace-item {
+    text-align: right;
+}
+
+[dir="rtl"] .marketplace-item .item-cost {
+    direction: ltr;
+}
+
+/* Status indicators */
+[dir="rtl"] .status-dot {
+    margin-left: 8px;
+    margin-right: 0;
+}
+
+/* Scrollbar position */
+[dir="rtl"]::-webkit-scrollbar {
+    /* Keep scrollbar on left for RTL */
+}
+
+/* Animation adjustments */
+[dir="rtl"] .slide-in-right {
+    animation-name: slide-in-left-rtl;
+}
+
+[dir="rtl"] .slide-in-left {
+    animation-name: slide-in-right-rtl;
+}
+
+@keyframes slide-in-left-rtl {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+}
+
+@keyframes slide-in-right-rtl {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+}
+
+/* Phase navigation buttons */
+[dir="rtl"] .phase-nav-next::after {
+    content: '←';
+}
+
+[dir="rtl"] .phase-nav-prev::before {
+    content: '→';
+}

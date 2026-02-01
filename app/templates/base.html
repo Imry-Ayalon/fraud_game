@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}" data-theme="hacker">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t.app.title if t.app else 'Red Team: Financial Defense' }}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                        hebrew: ['Heebo', 'Assistant', 'sans-serif'],
+                    },
+                    colors: {
+                        terminal: {
+                            bg: '#0a0a0a',
+                            text: '#00ff00',
+                            dim: '#005500',
+                            bright: '#00ff88',
+                            warning: '#ffaa00',
+                            danger: '#ff4444',
+                            accent: '#00aaff',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'blink': 'blink 1s step-end infinite',
+                        'scan': 'scan 2s linear infinite',
+                    },
+                    keyframes: {
+                        blink: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0' },
+                        },
+                        scan: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts - Hebrew support + Theme fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&family=Quicksand:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/terminal.css">
+    <link rel="stylesheet" href="/static/css/themes.css?v=4">
+    {% if is_rtl %}
+    <link rel="stylesheet" href="/static/css/rtl.css">
+    {% endif %}
+    
+    <style>
+        /* Base terminal styling */
+        body {
+            font-family: {% if is_rtl %}'Heebo', {% endif %}'JetBrains Mono', monospace;
+            background: linear-gradient(180deg, #0a0a0a 0%, #0d1117 100%);
+            min-height: 100vh;
+        }
+        
+        /* Scanline effect */
+        .scanlines::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        /* CRT glow effect */
+        .crt-glow {
+            text-shadow: 0 0 5px currentColor, 0 0 10px currentColor;
+        }
+        
+        /* Terminal cursor */
+        .cursor::after {
+            content: '█';
+            animation: blink 1s step-end infinite;
+        }
+        
+        /* RTL adjustments */
+        [dir="rtl"] .heat-bar {
+            transform: scaleX(-1);
+        }
+        
+        [dir="rtl"] .heat-bar-fill {
+            transform-origin: right;
+        }
+    </style>
+</head>
+<body class="bg-terminal-bg text-terminal-text antialiased">
+    <!-- Scanline overlay -->
+    <div class="scanlines fixed inset-0 pointer-events-none"></div>
+    
+    <!-- Main container -->
+    <div class="relative z-10 min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="border-b border-terminal-dim/30 px-4 py-3">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <!-- Logo/Title -->
+                <div class="flex items-center gap-3">
+                    <div class="text-terminal-accent text-2xl">⚡</div>
+                    <div>
+                        <h1 class="text-lg font-bold crt-glow">
+                            {{ t.app.title if t.app else 'Red Team: Financial Defense' }}
+                        </h1>
+                        <p class="text-xs text-terminal-dim">
+                            {{ t.app.subtitle if t.app else 'Global Cyber Defense Alliance' }}
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Status bar -->
+                <div class="flex items-center gap-3">
+                    <!-- Dollars -->
+                    <div class="text-sm">
+                        <span class="text-terminal-dim">💵</span>
+                        <span id="credits-display" class="font-bold text-terminal-bright">$500</span>
+                    </div>
+                    
+                    <!-- Crypto (hidden until exchanged) -->
+                    <div class="text-sm hidden" id="crypto-container">
+                        <span class="text-terminal-dim">₿</span>
+                        <span id="crypto-display" class="font-bold text-terminal-warning">0 BTC</span>
+                    </div>
+                    
+                    <!-- Level -->
+                    <div class="text-sm">
+                        <span class="text-terminal-dim">Lv:</span>
+                        <span id="level-display" class="font-bold text-terminal-accent">L1</span>
+                    </div>
+                    
+                    <!-- Separator -->
+                    <div class="text-terminal-dim/30">|</div>
+                    
+                    <!-- New Game button (always accessible) -->
+                    <button 
+                        id="header-new-game-btn"
+                        onclick="GameEngine.startNewGame()"
+                        class="px-2 py-1 border border-terminal-danger/50 rounded text-xs text-terminal-danger hover:bg-terminal-danger/20 transition-colors"
+                        title="Start a new game"
+                    >
+                        🔄 New
+                    </button>
+                    
+                    <!-- Language toggle -->
+                    <button 
+                        id="lang-toggle"
+                        onclick="toggleLanguage()"
+                        class="px-2 py-1 border border-terminal-dim/50 rounded text-xs hover:border-terminal-accent hover:text-terminal-accent transition-colors"
+                    >
+                        {{ 'EN' if is_rtl else 'עב' }}
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Heat Meter (always visible) -->
+        <div class="border-b border-terminal-dim/30 px-4 py-2 bg-black/30">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex items-center gap-4">
+                    <span class="text-xs text-terminal-dim uppercase tracking-wider">
+                        {{ t.heat_meter.title if t.heat_meter else 'Risk Meter' }}
+                    </span>
+                    <div class="flex-1 h-4 bg-terminal-dim/20 rounded overflow-hidden heat-bar">
+                        <div 
+                            id="heat-bar-fill"
+                            class="h-full transition-all duration-500 heat-bar-fill"
+                            style="width: 0%; background: linear-gradient(90deg, #22c55e 0%, #eab308 50%, #ef4444 100%);"
+                        ></div>
+                    </div>
+                    <span id="heat-value" class="text-sm font-bold w-12 text-{{ 'end' if is_rtl else 'end' }}">0%</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main content -->
+        <main class="flex-1 px-4 py-6">
+            <div class="max-w-7xl mx-auto">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="border-t border-terminal-dim/30 px-4 py-3">
+            <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-terminal-dim">
+                <div>
+                    {{ t.app.version if t.app else 'v1.0' }} | 
+                    <span id="phase-display">{{ t.phases.idle if t.phases else 'Ready' }}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-terminal-text animate-pulse"></span>
+                    <span>SYSTEM ONLINE</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Theme Manager -->
+    <script src="/static/js/theme-manager.js?v=5"></script>
+    <!-- Game state (stored in localStorage) -->
+    <script src="/static/js/game.js?v=5"></script>
+    <script>
+        // Language toggle
+        function toggleLanguage() {
+            const currentLang = '{{ lang }}';
+            const newLang = currentLang === 'en' ? 'he' : 'en';
+            localStorage.setItem('gameLanguage', newLang);
+            window.location.href = '/?lang=' + newLang;
+        }
+        
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load saved language preference
+            const savedLang = localStorage.getItem('gameLanguage');
+            if (savedLang && savedLang !== '{{ lang }}') {
+                window.location.href = '/?lang=' + savedLang;
+            }
+            
+            // Initialize theme manager
+            if (typeof ThemeManager !== 'undefined') {
+                ThemeManager.init();
+            }
+            
+            // Initialize game
+            if (typeof GameState !== 'undefined') {
+                GameState.init();
+            }
+        });
+    </script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

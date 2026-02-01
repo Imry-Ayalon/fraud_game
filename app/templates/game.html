@@ -1,0 +1,542 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="game-container" class="space-y-6">
+    
+    <!-- Theme Selector (shown first for new users) -->
+    <div id="theme-selector-screen" class="py-8 px-4">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold mb-4 theme-glow">
+                {{ t.app.title if t.app else 'Red Team: Financial Defense' }}
+            </h1>
+            <p class="text-lg opacity-70">
+                {{ t.theme_selector.choose if t.theme_selector else 'Choose Your Experience' }}
+            </p>
+        </div>
+        
+        <div class="theme-selector">
+            <!-- Hacker Theme -->
+            <div class="theme-card game-card" onclick="ThemeManager.selectTheme('hacker')" data-theme-option="hacker">
+                <div class="theme-preview theme-preview-hacker">
+                    <div class="scanlines"></div>
+                </div>
+                <div class="text-center">
+                    <div class="theme-icon">💻</div>
+                    <div class="theme-name">{{ t.theme_selector.hacker.name if t.theme_selector else 'Hacker Mode' }}</div>
+                    <div class="theme-desc">{{ t.theme_selector.hacker.desc if t.theme_selector else 'Classic terminal aesthetic with green phosphor glow' }}</div>
+                </div>
+            </div>
+            
+            <!-- K-pop/Anime Theme -->
+            <div class="theme-card game-card" onclick="ThemeManager.selectTheme('kpop')" data-theme-option="kpop">
+                <div class="theme-preview theme-preview-kpop">
+                    <span class="star">⭐</span>
+                    <span class="star">💫</span>
+                    <span class="star">✨</span>
+                    <span class="star">🌟</span>
+                </div>
+                <div class="text-center">
+                    <div class="theme-icon">🎤</div>
+                    <div class="theme-name">{{ t.theme_selector.kpop.name if t.theme_selector else 'K-Pop Idol' }}</div>
+                    <div class="theme-desc">{{ t.theme_selector.kpop.desc if t.theme_selector else 'Sparkly anime vibes with pink & purple magic' }}</div>
+                </div>
+            </div>
+            
+            <!-- Corporate Theme -->
+            <div class="theme-card game-card" onclick="ThemeManager.selectTheme('corporate')" data-theme-option="corporate">
+                <div class="theme-preview theme-preview-corporate">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+                <div class="text-center">
+                    <div class="theme-icon">📊</div>
+                    <div class="theme-name">{{ t.theme_selector.corporate.name if t.theme_selector else 'Corporate Pro' }}</div>
+                    <div class="theme-desc">{{ t.theme_selector.corporate.desc if t.theme_selector else 'Clean professional look for serious analysts' }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-8">
+            <button 
+                id="theme-confirm-btn"
+                onclick="ThemeManager.confirmTheme()"
+                class="btn-themed btn-accent px-8 py-3 text-lg hover:scale-105 transition-transform"
+            >
+                {{ t.buttons.start if t.buttons else 'Start Game' }} →
+            </button>
+        </div>
+    </div>
+    
+    <!-- Welcome Screen (shown when idle) -->
+    <div id="welcome-screen" class="text-center py-12 hidden">
+        <div class="mb-8">
+            <pre class="text-terminal-text text-xs md:text-sm leading-tight inline-block text-{{ 'right' if is_rtl else 'left' }}">
+   ___         _   _____                    
+  | _ \___ ___| | |_   _|___ __ _ _ __  
+  |   / -_) -_) |   | |/ -_) _` | '  \ 
+  |_|_\___\___|_|   |_|\___\__,_|_|_|_|
+            </pre>
+        </div>
+        
+        <h2 class="text-2xl font-bold mb-4 crt-glow">
+            {{ t.messages.welcome if t.messages else 'Welcome, Agent.' }}
+        </h2>
+        
+        <p class="text-terminal-dim mb-8 max-w-lg mx-auto">
+            {{ t.app.subtitle if t.app else 'Your mission: test the financial system\'s defenses.' }}
+        </p>
+        
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <button 
+                onclick="GameEngine.startNewGame()"
+                class="px-8 py-3 bg-terminal-text/10 border-2 border-terminal-text text-terminal-text font-bold rounded hover:bg-terminal-text hover:text-black transition-all crt-glow"
+            >
+                {{ t.menu.new_game if t.menu else 'NEW GAME' }}
+            </button>
+            
+            <button 
+                id="continue-btn"
+                onclick="GameEngine.continueGame()"
+                class="px-8 py-3 bg-terminal-accent/10 border-2 border-terminal-accent text-terminal-accent font-bold rounded hover:bg-terminal-accent hover:text-black transition-all hidden"
+            >
+                {{ t.menu.continue if t.menu else 'CONTINUE' }}
+            </button>
+        </div>
+        
+        <!-- Level info -->
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto">
+            <div class="p-4 border border-terminal-dim/30 rounded">
+                <div class="text-terminal-accent text-2xl mb-2">L1</div>
+                <div class="text-sm font-bold">{{ t.levels.script_kiddie if t.levels else 'Script Kiddie' }}</div>
+                <div class="text-xs text-terminal-dim mt-1">0 - 999 {{ t.economics.credits if t.economics else 'Credits' }}</div>
+            </div>
+            <div class="p-4 border border-terminal-dim/30 rounded opacity-50">
+                <div class="text-terminal-warning text-2xl mb-2">L2</div>
+                <div class="text-sm font-bold">{{ t.levels.intermediate if t.levels else 'Intermediate' }}</div>
+                <div class="text-xs text-terminal-dim mt-1">1,000+ {{ t.economics.credits if t.economics else 'Credits' }}</div>
+            </div>
+            <div class="p-4 border border-terminal-dim/30 rounded opacity-50">
+                <div class="text-terminal-danger text-2xl mb-2">L3</div>
+                <div class="text-sm font-bold">{{ t.levels.apt if t.levels else 'APT' }}</div>
+                <div class="text-xs text-terminal-dim mt-1">5,000+ {{ t.economics.credits if t.economics else 'Credits' }}</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Phase 1: Reconnaissance -->
+    <div id="phase-recon" class="hidden">
+        <div class="flex gap-4">
+            <!-- Main content -->
+            <div class="flex-1 border border-terminal-dim/30 rounded-lg overflow-hidden">
+                <div class="bg-terminal-dim/10 px-4 py-3 border-b border-terminal-dim/30">
+                    <h2 class="font-bold text-lg">
+                        {{ t.recon.title if t.recon else 'Phase 1: Reconnaissance' }}
+                    </h2>
+                    <p class="text-sm text-terminal-dim">
+                        {{ t.recon.subtitle if t.recon else 'Access the Dark Web and acquire intelligence' }}
+                    </p>
+                </div>
+                
+                <!-- Message area (no popups!) -->
+                <div id="recon-message" class="hidden mx-4 mt-4"></div>
+                
+                <div class="p-4 space-y-6">
+                <!-- Tor Connection -->
+                <div id="tor-section" class="border border-terminal-dim/30 rounded p-4">
+                    <h3 class="font-bold mb-4 flex items-center gap-2">
+                        <span class="text-terminal-accent">🧅</span>
+                        {{ t.recon.tor.title if t.recon else 'Tor Connection' }}
+                    </h3>
+                    <div id="tor-circuit" class="mb-4">
+                        <!-- Tor circuit visualization will be rendered here -->
+                    </div>
+                    <button 
+                        id="tor-connect-btn"
+                        onclick="ReconPhase.connectTor()"
+                        class="px-4 py-2 bg-terminal-accent/10 border border-terminal-accent text-terminal-accent rounded hover:bg-terminal-accent hover:text-black transition-all"
+                    >
+                        {{ t.buttons.start if t.buttons else 'Connect' }}
+                    </button>
+                </div>
+                
+                <!-- PGP Setup (shown after Tor) -->
+                <div id="pgp-section" class="border border-terminal-dim/30 rounded p-4 hidden">
+                    <h3 class="font-bold mb-4 flex items-center gap-2">
+                        <span class="text-terminal-accent">🔐</span>
+                        {{ t.recon.pgp.title if t.recon else 'PGP Key Setup' }}
+                    </h3>
+                    <div id="pgp-keys" class="mb-4 font-mono text-sm">
+                        <!-- PGP keys will be shown here -->
+                    </div>
+                    <button 
+                        id="pgp-generate-btn"
+                        onclick="ReconPhase.generatePGP()"
+                        class="px-4 py-2 bg-terminal-accent/10 border border-terminal-accent text-terminal-accent rounded hover:bg-terminal-accent hover:text-black transition-all"
+                    >
+                        {{ t.recon.pgp.generate if t.recon else 'Generate Keys' }}
+                    </button>
+                </div>
+                
+                <!-- Crypto Exchange (shown after PGP) -->
+                <div id="crypto-section" class="border border-terminal-dim/30 rounded p-4 hidden">
+                    <h3 class="font-bold mb-4 flex items-center gap-2">
+                        <span class="text-terminal-accent">₿</span>
+                        {{ t.recon.crypto.title if t.recon else 'Currency Exchange' }}
+                    </h3>
+                    
+                    <!-- Educational Info -->
+                    <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
+                        <p class="text-terminal-dim text-xs leading-relaxed">
+                            <strong>Dark Web only accepts cryptocurrency!</strong> Exchange your dollars first.
+                            <br>• <span class="text-terminal-warning">Bitcoin (BTC)</span>: Fast but leaves a trail (+15% heat)
+                            <br>• <span class="text-terminal-text">Monero (XMR)</span>: Private but 10% exchange fee
+                        </p>
+                    </div>
+                    
+                    <!-- Amount Input -->
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-terminal-dim">Amount:</span>
+                        <input 
+                            type="number" 
+                            id="exchange-amount" 
+                            value="100" 
+                            min="10" 
+                            max="500"
+                            class="w-32 px-3 py-2 bg-black border border-terminal-dim/50 rounded text-terminal-text"
+                        >
+                        <span class="text-terminal-dim">dollars</span>
+                    </div>
+                    
+                    <!-- Exchange Buttons -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <button 
+                            onclick="ReconPhase.exchangeCrypto('btc')"
+                            class="p-4 border-2 border-terminal-warning rounded hover:bg-terminal-warning/20 transition-all text-{{ 'right' if is_rtl else 'left' }}"
+                        >
+                            <div class="font-bold text-terminal-warning">Exchange → Bitcoin (BTC)</div>
+                            <div class="text-xs text-terminal-dim mt-1">Traceable on blockchain - +15% Heat</div>
+                        </button>
+                        <button 
+                            onclick="ReconPhase.exchangeCrypto('xmr')"
+                            class="p-4 border-2 border-terminal-text rounded hover:bg-terminal-text/20 transition-all text-{{ 'right' if is_rtl else 'left' }}"
+                        >
+                            <div class="font-bold text-terminal-text">Exchange → Monero (XMR)</div>
+                            <div class="text-xs text-terminal-dim mt-1">Privacy coin - 10% fee, 0 Heat</div>
+                        </button>
+                    </div>
+                    
+                    <!-- Current crypto balance -->
+                    <div id="crypto-balance-section" class="mt-4 p-3 bg-terminal-dim/20 rounded hidden">
+                        <span class="text-terminal-dim">Your Crypto Balance:</span>
+                        <span id="crypto-balance-display" class="font-bold text-terminal-warning ml-2">0 BTC</span>
+                    </div>
+                </div>
+                
+                <!-- Marketplace (shown after crypto) -->
+                <div id="marketplace-section" class="border border-terminal-dim/30 rounded p-4 hidden">
+                    <h3 class="font-bold mb-4 flex items-center gap-2">
+                        <span class="text-terminal-accent">🛒</span>
+                        {{ t.recon.marketplace.title if t.recon else 'Dark Web Marketplace' }}
+                    </h3>
+                    <div id="marketplace-items" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <!-- Items rendered by JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Advance button -->
+                <div class="flex justify-end pt-4 border-t border-terminal-dim/30">
+                    <button 
+                        id="recon-advance-btn"
+                        onclick="GameEngine.advancePhase()"
+                        class="px-6 py-2 bg-terminal-text/10 border border-terminal-text text-terminal-text rounded hover:bg-terminal-text hover:text-black transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled
+                    >
+                        {{ t.buttons.next if t.buttons else 'Next Phase' }} →
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Inventory Sidebar (always visible) -->
+        <div class="w-48 border border-terminal-dim/30 rounded-lg overflow-hidden">
+            <div class="bg-terminal-dim/10 px-3 py-2 border-b border-terminal-dim/30">
+                <h3 class="font-bold text-sm">📦 Inventory</h3>
+            </div>
+            <div id="inventory-sidebar" class="p-3 max-h-64 overflow-y-auto">
+                <div class="text-xs text-terminal-dim italic">Empty</div>
+            </div>
+        </div>
+    </div>
+    </div>
+    
+    <!-- Phase 2: Testing -->
+    <div id="phase-testing" class="hidden">
+        <div class="border border-terminal-dim/30 rounded-lg overflow-hidden">
+            <div class="bg-terminal-dim/10 px-4 py-3 border-b border-terminal-dim/30">
+                <h2 class="font-bold text-lg">
+                    {{ t.testing.title if t.testing else 'Phase 2: Testing' }}
+                </h2>
+                <p class="text-sm text-terminal-dim">
+                    {{ t.testing.subtitle if t.testing else 'Validate credentials without triggering alarms' }}
+                </p>
+            </div>
+            
+            <div class="p-4 space-y-6">
+                <!-- Velocity Check (Leaky Bucket) -->
+                <div id="velocity-section" class="border border-terminal-dim/30 rounded p-4">
+                    <h3 class="font-bold mb-4">{{ t.testing.velocity.title if t.testing else 'Velocity Check' }}</h3>
+                    <div id="leaky-bucket-viz" class="relative">
+                        <!-- Leaky bucket visualization -->
+                    </div>
+                </div>
+                
+                <!-- Card Testing -->
+                <div id="card-test-section" class="border border-terminal-dim/30 rounded p-4">
+                    <h3 class="font-bold mb-4">{{ t.testing.cards.title if t.testing else 'Card Testing' }}</h3>
+                    <div id="card-test-ui">
+                        <!-- Card testing UI -->
+                    </div>
+                </div>
+                
+                <!-- Advance button -->
+                <div class="flex justify-end pt-4 border-t border-terminal-dim/30">
+                    <button 
+                        id="testing-advance-btn"
+                        onclick="GameEngine.advancePhase()"
+                        class="px-6 py-2 bg-terminal-text/10 border border-terminal-text text-terminal-text rounded hover:bg-terminal-text hover:text-black transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled
+                    >
+                        {{ t.buttons.next if t.buttons else 'Next Phase' }} →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Phase 3: Evasion -->
+    <div id="phase-evasion" class="hidden">
+        <div class="border border-terminal-dim/30 rounded-lg overflow-hidden">
+            <div class="bg-terminal-dim/10 px-4 py-3 border-b border-terminal-dim/30">
+                <h2 class="font-bold text-lg">
+                    {{ t.evasion.title if t.evasion else 'Phase 3: Evasion' }}
+                </h2>
+                <p class="text-sm text-terminal-dim">
+                    {{ t.evasion.subtitle if t.evasion else 'Configure your attack method and digital identity' }}
+                </p>
+            </div>
+            
+            <div class="p-4 space-y-6">
+                <!-- Fraud Method Selection -->
+                <div id="method-section" class="border border-terminal-dim/30 rounded p-4">
+                    <h3 class="font-bold mb-4">🎯 Choose Your Attack Method</h3>
+                    
+                    <!-- Educational Info -->
+                    <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
+                        <p class="text-terminal-dim text-xs leading-relaxed">
+                            Different fraud methods have different risk levels and payouts. Choose wisely!
+                        </p>
+                    </div>
+                    
+                    <div id="method-options" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <button 
+                            onclick="EvasionPhase.selectMethod('ato')"
+                            class="method-card p-3 border-2 border-terminal-dim rounded hover:border-terminal-warning transition-all text-left"
+                            data-method="ato"
+                        >
+                            <div class="font-bold text-terminal-warning mb-1 text-sm">🔓 Account Takeover</div>
+                            <div class="text-xs text-terminal-dim mb-2">Login with stolen credentials, drain funds</div>
+                            <div class="text-xs"><span class="text-terminal-warning">Risk: Medium</span> | <span class="text-terminal-text">$$$ High</span></div>
+                            <div class="text-xs text-terminal-accent mt-1">Requires: Stealer Logs</div>
+                        </button>
+                        <button 
+                            onclick="EvasionPhase.selectMethod('carding')"
+                            class="method-card p-3 border-2 border-terminal-dim rounded hover:border-terminal-danger transition-all text-left"
+                            data-method="carding"
+                        >
+                            <div class="font-bold text-terminal-danger mb-1 text-sm">💳 Carding</div>
+                            <div class="text-xs text-terminal-dim mb-2">Use stolen cards for gift cards/goods</div>
+                            <div class="text-xs"><span class="text-terminal-danger">Risk: High</span> | <span class="text-terminal-text">$$ Medium</span></div>
+                        </button>
+                        <button 
+                            onclick="EvasionPhase.selectMethod('refund')"
+                            class="method-card p-3 border-2 border-terminal-dim rounded hover:border-terminal-accent transition-all text-left"
+                            data-method="refund"
+                        >
+                            <div class="font-bold text-terminal-accent mb-1 text-sm">📦 Refund Fraud</div>
+                            <div class="text-xs text-terminal-dim mb-2">Claim FTID/empty box, double dip</div>
+                            <div class="text-xs"><span class="text-terminal-accent">Risk: Low</span> | <span class="text-terminal-text">$$ Medium</span></div>
+                        </button>
+                        <button 
+                            onclick="EvasionPhase.selectMethod('triangulation')"
+                            class="method-card p-3 border-2 border-terminal-dim rounded hover:border-terminal-text transition-all text-left"
+                            data-method="triangulation"
+                        >
+                            <div class="font-bold text-terminal-text mb-1 text-sm">🔺 Triangulation</div>
+                            <div class="text-xs text-terminal-dim mb-2">Fake store middleman scheme</div>
+                            <div class="text-xs"><span class="text-terminal-warning">Risk: Medium</span> | <span class="text-terminal-text">$ Low</span></div>
+                        </button>
+                        <button 
+                            onclick="EvasionPhase.selectMethod('promo')"
+                            class="method-card p-3 border-2 border-terminal-dim rounded hover:border-green-400 transition-all text-left"
+                            data-method="promo"
+                        >
+                            <div class="font-bold text-green-400 mb-1 text-sm">🎁 Promo Abuse</div>
+                            <div class="text-xs text-terminal-dim mb-2">Exploit sign-up bonuses with fake accounts</div>
+                            <div class="text-xs"><span class="text-green-400">Risk: Very Low</span> | <span class="text-terminal-text">$ Low</span></div>
+                            <div class="text-xs text-terminal-dim mt-1">Slow but safe</div>
+                        </button>
+                        <button 
+                            onclick="EvasionPhase.selectMethod('synthetic')"
+                            class="method-card p-3 border-2 border-terminal-dim rounded hover:border-purple-400 transition-all text-left"
+                            data-method="synthetic"
+                        >
+                            <div class="font-bold text-purple-400 mb-1 text-sm">🧬 Synthetic Identity</div>
+                            <div class="text-xs text-terminal-dim mb-2">Create fake person from mixed real data</div>
+                            <div class="text-xs"><span class="text-purple-400">Risk: Very Low</span> | <span class="text-terminal-text">$$$ High</span></div>
+                            <div class="text-xs text-terminal-dim mt-1">Long-term play</div>
+                        </button>
+                    </div>
+                    
+                    <div id="selected-method" class="mt-4 p-3 bg-terminal-dim/20 rounded hidden">
+                        <span class="text-terminal-dim">Selected Method:</span>
+                        <span id="method-name" class="font-bold ml-2">None</span>
+                    </div>
+                </div>
+                
+                <!-- Device Fingerprint -->
+                <div id="fingerprint-section" class="border border-terminal-dim/30 rounded p-4">
+                    <h3 class="font-bold mb-4">{{ t.evasion.fingerprint.title if t.evasion else '🖥️ Device Fingerprint Strategy' }}</h3>
+                    
+                    <!-- Educational Info - changes based on method -->
+                    <div id="fingerprint-info" class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
+                        <p class="text-terminal-dim text-xs leading-relaxed">
+                            Select a fraud method first to see fingerprint options.
+                        </p>
+                    </div>
+                    
+                    <div id="fingerprint-config" class="space-y-4">
+                        <!-- Fingerprint strategy selection - rendered by JS -->
+                    </div>
+                </div>
+                
+                <!-- Proxy Selection -->
+                <div id="proxy-section" class="border border-terminal-dim/30 rounded p-4">
+                    <h3 class="font-bold mb-4">{{ t.evasion.proxy.title if t.evasion else '🌐 Proxy Selection' }}</h3>
+                    
+                    <!-- Educational Info -->
+                    <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
+                        <p class="text-terminal-dim text-xs leading-relaxed">
+                            Residential proxies are IP addresses from real homes - expensive but hard to detect.
+                            Datacenter proxies are cheap but often flagged by fraud systems.
+                        </p>
+                    </div>
+                    
+                    <div id="proxy-options" class="grid grid-cols-2 gap-4">
+                        <!-- Proxy options -->
+                    </div>
+                    
+                    <div id="proxy-status" class="mt-4 p-3 bg-terminal-dim/20 rounded hidden">
+                        <span class="text-terminal-dim">Proxy Status:</span>
+                        <span id="proxy-type-display" class="font-bold ml-2">Not configured</span>
+                    </div>
+                </div>
+                
+                <!-- Advance button -->
+                <div class="flex justify-end pt-4 border-t border-terminal-dim/30">
+                    <button 
+                        id="evasion-advance-btn"
+                        onclick="GameEngine.advancePhase()"
+                        class="px-6 py-2 bg-terminal-text/10 border border-terminal-text text-terminal-text rounded hover:bg-terminal-text hover:text-black transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled
+                    >
+                        {{ t.buttons.next if t.buttons else 'Next Phase' }} →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Phase 4: Cash Out -->
+    <div id="phase-laundering" class="hidden">
+        <div class="border border-terminal-dim/30 rounded-lg overflow-hidden">
+            <div class="bg-terminal-dim/10 px-4 py-3 border-b border-terminal-dim/30">
+                <h2 class="font-bold text-lg">
+                    {{ t.cashout.title if t.cashout else 'Phase 4: Cash Out' }}
+                </h2>
+                <p class="text-sm text-terminal-dim">
+                    {{ t.cashout.subtitle if t.cashout else 'Convert your access into real money' }}
+                </p>
+            </div>
+            
+            <div class="p-4 space-y-6">
+                <!-- Final Checkout -->
+                <div id="checkout-section" class="border border-terminal-dim/30 rounded p-4">
+                    <h3 class="font-bold mb-4">{{ t.cashout.checkout_title if t.cashout else '💰 Gift Card Purchase' }}</h3>
+                    <div id="checkout-ui">
+                        <!-- Checkout UI -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Busted Screen (simplified - no Blue Team Debrief) -->
+    <div id="busted-screen" class="hidden text-center py-12">
+        <div class="text-6xl mb-4 text-terminal-danger animate-pulse">⚠️</div>
+        <h2 class="text-4xl font-bold text-terminal-danger crt-glow mb-4">
+            {{ t.phases.busted if t.phases else 'BUSTED' }}
+        </h2>
+        <p id="bust-reason" class="text-terminal-dim mb-8"></p>
+        
+        <button 
+            onclick="GameEngine.startNewGame()"
+            class="mt-8 px-8 py-3 bg-terminal-text/10 border-2 border-terminal-text text-terminal-text font-bold rounded hover:bg-terminal-text hover:text-black transition-all"
+        >
+            {{ t.buttons.retry if t.buttons else 'Try Again' }}
+        </button>
+    </div>
+    
+    <!-- Sunk Cost Decision Modal -->
+    <div id="sunk-cost-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+        <div class="bg-terminal-bg border-2 border-terminal-danger rounded-lg p-8 max-w-md mx-4">
+            <h3 class="text-xl font-bold text-terminal-danger mb-4">
+                {{ t.decisions.sunk_cost.title if t.decisions else 'Critical Decision' }}
+            </h3>
+            <p class="text-terminal-dim mb-6">
+                {{ t.decisions.sunk_cost.heat_warning if t.decisions else 'Heat at critical level!' }}
+            </p>
+            <div class="space-y-4">
+                <button 
+                    onclick="GameEngine.abortMission()"
+                    class="w-full p-4 border border-terminal-warning text-terminal-warning rounded hover:bg-terminal-warning/10 transition-all text-{{ 'right' if is_rtl else 'left' }}"
+                >
+                    <div class="font-bold">{{ t.decisions.sunk_cost.abort if t.decisions else 'Abort Mission' }}</div>
+                    <div class="text-xs opacity-70">{{ t.decisions.sunk_cost.abort_desc if t.decisions else 'Lose investment, keep credits' }}</div>
+                </button>
+                <button 
+                    onclick="GameEngine.pushForward()"
+                    class="w-full p-4 border border-terminal-danger text-terminal-danger rounded hover:bg-terminal-danger/10 transition-all text-{{ 'right' if is_rtl else 'left' }}"
+                >
+                    <div class="font-bold">{{ t.decisions.sunk_cost.push if t.decisions else 'Push Forward' }}</div>
+                    <div class="text-xs opacity-70">{{ t.decisions.sunk_cost.push_desc if t.decisions else 'Risk everything' }}</div>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/heat-meter.js?v=5"></script>
+<script src="/static/js/tor-circuit.js?v=5"></script>
+<script src="/static/js/leaky-bucket.js?v=5"></script>
+<script src="/static/js/biometrics.js?v=5"></script>
+<script src="/static/js/tumbler.js?v=5"></script>
+
+<script>
+// Initialize translations for JavaScript
+window.TRANSLATIONS = {{ t | tojson | safe }};
+window.IS_RTL = {{ 'true' if is_rtl else 'false' }};
+</script>
+{% endblock %}

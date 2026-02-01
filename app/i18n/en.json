@@ -1,0 +1,294 @@
+{
+  "meta": {
+    "language": "en",
+    "direction": "ltr",
+    "name": "English"
+  },
+  "app": {
+    "title": "Red Team: Financial Defense",
+    "subtitle": "Global Cyber Defense Alliance Training Simulation",
+    "version": "v1.0"
+  },
+  "menu": {
+    "new_game": "New Game",
+    "continue": "Continue",
+    "settings": "Settings",
+    "language": "Language",
+    "about": "About",
+    "quit": "Quit"
+  },
+  "phases": {
+    "idle": "Ready",
+    "reconnaissance": "Reconnaissance",
+    "testing": "Testing",
+    "evasion": "Evasion",
+    "laundering": "Laundering",
+    "busted": "BUSTED",
+    "victory": "Victory"
+  },
+  "levels": {
+    "script_kiddie": "Script Kiddie",
+    "intermediate": "Intermediate",
+    "apt": "Advanced Persistent Threat"
+  },
+  "heat_meter": {
+    "title": "Risk Meter",
+    "cold": "Cold",
+    "warm": "Warm",
+    "hot": "Hot",
+    "critical": "CRITICAL",
+    "busted": "BUSTED",
+    "velocity": "Velocity",
+    "geolocation": "Geolocation",
+    "device": "Device",
+    "behavior": "Behavior",
+    "global": "Global Heat"
+  },
+  "recon": {
+    "title": "Phase 1: Reconnaissance",
+    "subtitle": "Access the Dark Web and acquire intelligence",
+    "tor": {
+      "title": "Tor Connection",
+      "connecting": "Establishing secure connection...",
+      "guard_node": "Guard Node",
+      "middle_node": "Middle Node",
+      "exit_node": "Exit Node",
+      "connected": "Connection Established",
+      "latency": "Latency",
+      "patience": "Patience"
+    },
+    "pgp": {
+      "title": "PGP Key Setup",
+      "generate": "Generate Key Pair",
+      "public_key": "Public Key",
+      "private_key": "Private Key (KEEP SECRET)",
+      "warning": "If you lose your private key, you lose access to your wallet!",
+      "generated": "Keys Generated Successfully"
+    },
+    "crypto": {
+      "title": "Currency Exchange",
+      "credits": "Credits",
+      "btc": "Bitcoin (BTC)",
+      "btc_desc": "Traceable on blockchain - +15 Heat",
+      "xmr": "Monero (XMR)",
+      "xmr_desc": "Privacy coin - 10% fee, 0 Heat",
+      "exchange": "Exchange",
+      "balance": "Crypto Balance"
+    },
+    "marketplace": {
+      "title": "Dark Web Marketplace",
+      "items": "Available Items",
+      "cost": "Cost",
+      "heat": "Heat Risk",
+      "level_req": "Level Required",
+      "purchase": "Purchase",
+      "inventory": "Your Inventory"
+    }
+  },
+  "testing": {
+    "title": "Phase 2: Testing",
+    "subtitle": "Validate credentials without triggering alarms",
+    "velocity": {
+      "title": "Velocity Check",
+      "bucket": "Traffic Bucket",
+      "fill_rate": "Fill Rate",
+      "drain_rate": "Drain Rate",
+      "overflow": "OVERFLOW - IP BANNED",
+      "safe": "Safe",
+      "strategy": "Strategy: Low and Slow"
+    },
+    "cards": {
+      "title": "Card Testing",
+      "test_amount": "Test Amount: $1.00",
+      "approved": "Approved",
+      "soft_decline": "Soft Decline",
+      "hard_decline": "Hard Decline - Account Locked",
+      "consecutive": "Consecutive Declines"
+    },
+    "biometrics": {
+      "title": "Behavioral Biometrics",
+      "mouse": "Mouse Movement",
+      "keyboard": "Keystroke Dynamics",
+      "bot_detected": "BOT DETECTED",
+      "human_verified": "Human Verified",
+      "tip": "Move naturally - straight lines and instant typing expose bots"
+    }
+  },
+  "evasion": {
+    "title": "Phase 3: Evasion",
+    "subtitle": "Configure your digital identity to match the victim",
+    "fingerprint": {
+      "title": "Device Fingerprint",
+      "ip_geo": "IP Geolocation",
+      "user_agent": "User Agent",
+      "canvas": "Canvas Hash",
+      "timezone": "Timezone",
+      "mismatch": "MISMATCH DETECTED",
+      "match": "Match"
+    },
+    "proxy": {
+      "title": "Proxy Selection",
+      "datacenter": "Datacenter Proxy",
+      "datacenter_desc": "Cheap ($10), High Detection Risk",
+      "residential": "Residential Proxy",
+      "residential_desc": "Expensive ($200), Low Detection Risk",
+      "geo_hop": "WARNING: Geo-Hopping Detected"
+    },
+    "cookies": {
+      "title": "Session Import",
+      "import": "Import Cookies",
+      "ttl": "Time to Live",
+      "expired": "EXPIRED - Session Invalid",
+      "bypasses": "Bypasses 2FA"
+    }
+  },
+  "laundering": {
+    "title": "Phase 4: Laundering",
+    "subtitle": "Convert access to currency",
+    "checkout": {
+      "title": "Final Checkout",
+      "amount": "Amount",
+      "risk_score": "Risk Score",
+      "approved": "TRANSACTION APPROVED",
+      "manual_review": "MANUAL REVIEW - Wait or Cancel?",
+      "declined": "TRANSACTION DECLINED"
+    },
+    "refund": {
+      "title": "Refund Fraud",
+      "claim": "File Claim",
+      "empty_box": "Empty Box",
+      "not_arrived": "Did Not Arrive",
+      "approved": "Refund Approved",
+      "denied": "Claim Denied - Policy Abuse Flagged"
+    },
+    "grey_market": {
+      "title": "Grey Market",
+      "sell": "Sell Item",
+      "haircut": "Haircut",
+      "original": "Original Value",
+      "final": "Final Value",
+      "lesson": "The inefficiency of crime"
+    },
+    "tumbler": {
+      "title": "Crypto Tumbler",
+      "route": "Route Through Mixer",
+      "nodes": "Nodes",
+      "fee": "Fee",
+      "taint": "Taint Score",
+      "clean": "Anonymized"
+    }
+  },
+  "economics": {
+    "credits": "Credits",
+    "crypto": "Crypto",
+    "investment": "Investment",
+    "earnings": "Earnings",
+    "profit": "Profit",
+    "loss": "Loss",
+    "roi": "ROI",
+    "bankrupt": "BANKRUPT"
+  },
+  "decisions": {
+    "sunk_cost": {
+      "title": "Critical Decision",
+      "heat_warning": "Heat at critical level!",
+      "abort": "Abort Mission",
+      "abort_desc": "Lose investment, keep remaining credits",
+      "push": "Push Forward",
+      "push_desc": "Risk everything for the payout",
+      "lesson": "The sunk cost fallacy - past investments shouldn't affect future decisions"
+    },
+    "manual_review": {
+      "wait": "Wait",
+      "wait_desc": "Risk detection while waiting",
+      "cancel": "Cancel",
+      "cancel_desc": "Lose potential payout"
+    }
+  },
+  "raid": {
+    "title": "DAWN RAID",
+    "message": "Law enforcement has seized all assets",
+    "game_over": "GAME OVER",
+    "probability": "This was inevitable - global heat exceeded safe levels"
+  },
+  "blueteam": {
+    "title": "Blue Team Debrief",
+    "subtitle": "Now switch sides - write the defense rules",
+    "instruction": "Based on how you were caught, write a rule to stop this attack:",
+    "template": "IF condition THEN action",
+    "example": "IF IP_Country != Bill_Country THEN Block_Transaction",
+    "submit": "Submit Rule",
+    "lesson": "Now you understand both sides of the game"
+  },
+  "items": {
+    "dump_list": {
+      "name": "Dump List",
+      "desc": "Public Breach Data (Email:Pass). Already flagged by defenders."
+    },
+    "fullz_packet": {
+      "name": "Fullz Packet",
+      "desc": "Name + SSN + DOB + Mother's Maiden Name. Used for identity theft."
+    },
+    "cc_cvv": {
+      "name": "CC w/ CVV",
+      "desc": "Credit Card PAN + CVV. Heavily monitored by velocity algorithms."
+    },
+    "stealer_logs": {
+      "name": "Stealer Logs",
+      "desc": "Session Cookies + Saved Passwords. Bypasses 2FA. Most valuable."
+    },
+    "rdp_access": {
+      "name": "RDP Access",
+      "desc": "Remote Desktop to hacked corporate PC. Clean corporate IP address."
+    },
+    "kyc_pack": {
+      "name": "KYC Pack",
+      "desc": "Photo of ID + Selfie holding ID. Unlocks frozen accounts."
+    },
+    "otp_bot": {
+      "name": "OTP Bot",
+      "desc": "Automated call service to steal 2FA codes. Extreme risk."
+    },
+    "method_pdf": {
+      "name": "Method PDF",
+      "desc": "Guide: How to cash out. Old methods are patched, private ones work."
+    }
+  },
+  "messages": {
+    "welcome": "Welcome, Agent. Your mission: test the financial system's defenses.",
+    "round_started": "Round started. Establish your Tor connection to begin.",
+    "tor_connected": "Secure connection established through Tor network.",
+    "pgp_generated": "PGP keys generated. Guard your private key carefully.",
+    "item_purchased": "Item acquired. Check your inventory.",
+    "heat_warning": "Warning: Heat rising. Consider slowing down.",
+    "heat_critical": "CRITICAL: Heat at dangerous levels!",
+    "busted": "BUSTED! You've been detected.",
+    "round_complete": "Round complete. Calculating profits...",
+    "level_up": "LEVEL UP! New targets and tools unlocked."
+  },
+  "buttons": {
+    "start": "Start",
+    "continue": "Continue",
+    "abort": "Abort",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "next": "Next",
+    "back": "Back",
+    "retry": "Try Again"
+  },
+  "theme_selector": {
+    "choose": "Choose Your Experience",
+    "hacker": {
+      "name": "Hacker Mode",
+      "desc": "Classic terminal aesthetic with green phosphor glow"
+    },
+    "kpop": {
+      "name": "K-Pop Idol",
+      "desc": "Sparkly anime vibes with pink & purple magic"
+    },
+    "corporate": {
+      "name": "Corporate Pro",
+      "desc": "Clean professional look for serious analysts"
+    }
+  }
+}
