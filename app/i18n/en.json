@@ -138,7 +138,8 @@
       "residential": "Residential Proxy",
       "residential_desc": "Expensive ($200), Low Detection Risk",
       "geo_hop": "WARNING: Geo-Hopping Detected",
-      "configured": "proxy configured!"
+      "configured": "proxy configured!",
+      "explanation": "A residential proxy is an IP from a real home - expensive but hard to detect. A datacenter proxy is cheap but often flagged by fraud systems."
     },
     "cookies": {
       "title": "Session Import",
