@@ -7,7 +7,8 @@
   "app": {
     "title": "Red Team: Financial Defense",
     "subtitle": "Global Cyber Defense Alliance Training Simulation",
-    "version": "v1.0"
+    "version": "v1.0",
+    "system_online": "SYSTEM ONLINE"
   },
   "menu": {
     "new_game": "New Game",
@@ -73,7 +74,9 @@
       "xmr": "Monero (XMR)",
       "xmr_desc": "Privacy coin - 10% fee, 0 Heat",
       "exchange": "Exchange",
-      "balance": "Crypto Balance"
+      "balance": "Crypto Balance",
+      "your_balance": "Your Crypto Balance",
+      "crypto_only": "Dark Web only accepts cryptocurrency! Exchange your dollars first."
     },
     "marketplace": {
       "title": "Dark Web Marketplace",
@@ -82,7 +85,8 @@
       "heat": "Heat Risk",
       "level_req": "Level Required",
       "purchase": "Purchase",
-      "inventory": "Your Inventory"
+      "inventory": "Inventory",
+      "empty": "Empty"
     }
   },
   "testing": {
@@ -117,8 +121,9 @@
   "evasion": {
     "title": "Phase 3: Evasion",
     "subtitle": "Configure your digital identity to match the victim",
+    "select_method_first": "Select a fraud method first to see fingerprint options.",
     "fingerprint": {
-      "title": "Device Fingerprint",
+      "title": "Device Fingerprint Strategy",
       "ip_geo": "IP Geolocation",
       "user_agent": "User Agent",
       "canvas": "Canvas Hash",
@@ -132,7 +137,8 @@
       "datacenter_desc": "Cheap ($10), High Detection Risk",
       "residential": "Residential Proxy",
       "residential_desc": "Expensive ($200), Low Detection Risk",
-      "geo_hop": "WARNING: Geo-Hopping Detected"
+      "geo_hop": "WARNING: Geo-Hopping Detected",
+      "configured": "proxy configured!"
     },
     "cookies": {
       "title": "Session Import",
@@ -290,5 +296,194 @@
       "name": "Corporate Pro",
       "desc": "Clean professional look for serious analysts"
     }
+  },
+  "schemes": {
+    "choose_title": "Choose Your Scheme",
+    "choose_warning": "Choose wisely - this decision is permanent!",
+    "choose_desc": "Each method has different risk levels, payouts, and required tools. Your choice determines what items you'll need to buy on the Dark Web.",
+    "risk": "Risk",
+    "payout": "Payout",
+    "requires": "Requires",
+    "risk_low": "Low",
+    "risk_medium": "Medium",
+    "risk_high": "High",
+    "risk_very_low": "Very Low",
+    "payout_low": "$ Low",
+    "payout_medium": "$$ Medium",
+    "payout_high": "$$$ High",
+    "ato": {
+      "name": "Account Takeover",
+      "short": "ATO",
+      "desc": "Login with stolen credentials to drain bank accounts and crypto wallets",
+      "fingerprint_tip": "For ATO, you MUST match the victim's device fingerprint. You have their stealer logs with browser data.",
+      "requires": "Stealer Logs, RDP Access"
+    },
+    "carding": {
+      "name": "Carding",
+      "short": "Carding",
+      "desc": "Use stolen cards to buy gift cards, electronics, and resell for cash",
+      "fingerprint_tip": "For carding, blend in with common profiles or rapidly change identity to avoid pattern detection.",
+      "requires": "CC/CVV, Fullz"
+    },
+    "refund": {
+      "name": "Refund Fraud",
+      "short": "Refund",
+      "desc": "Claim FTID, empty box, or DNA to keep items and get refunds",
+      "fingerprint_tip": "For refund fraud, use a believable common profile. You're pretending to be a real customer.",
+      "requires": "Method Guide"
+    },
+    "triangulation": {
+      "name": "Triangulation",
+      "short": "Triangulation",
+      "desc": "Set up fake store, take orders, fulfill with stolen cards",
+      "fingerprint_tip": "For triangulation, blend in as a normal shopper. The victim is the real customer.",
+      "requires": "CC/CVV, Method Guide"
+    },
+    "promo": {
+      "name": "Promo Abuse",
+      "short": "Promo",
+      "desc": "Farm sign-up bonuses with multiple fake accounts",
+      "fingerprint_tip": "For promo abuse, each account needs a UNIQUE fingerprint. Same fingerprint = linked accounts = banned.",
+      "requires": "OTP Bot"
+    },
+    "synthetic": {
+      "name": "Synthetic Identity",
+      "short": "Synthetic",
+      "desc": "Build fake identity, open credit lines, max out and disappear",
+      "fingerprint_tip": "For synthetic identity, maintain a CONSISTENT fingerprint over time. You're building a fake person's history.",
+      "requires": "KYC Pack, Fullz"
+    }
+  },
+  "tor": {
+    "why_3_nodes": "Why 3 Nodes?",
+    "explanation": "Tor uses 3 relay nodes for anonymity. Each node only knows the previous and next hop:",
+    "guard_knows": "Knows YOU but not the destination",
+    "middle_knows": "Knows neither you nor destination",
+    "exit_knows": "Knows destination but not YOU",
+    "conclusion": "This way, no single node can connect your identity to your activity!",
+    "you": "You",
+    "dark_web": "Dark Web"
+  },
+  "common": {
+    "optional": "OPTIONAL",
+    "required": "REQUIRED",
+    "pick_one": "PICK ONE",
+    "owned": "Owned",
+    "risk": "risk",
+    "next": "Next",
+    "next_phase": "Next Phase",
+    "tip": "Tip",
+    "safe": "Safe",
+    "danger": "Danger",
+    "warning": "Warning",
+    "base_heat": "Base Heat",
+    "chance_of_detection": "chance of detection",
+    "proxy_status": "Proxy Status",
+    "start": "Start",
+    "confirm": "Confirm",
+    "available_items": "Available Items",
+    "requires": "Requires",
+    "or": "or",
+    "recommended": "RECOMMENDED"
+  },
+  "messages": {
+    "not_enough_dollars": "Not enough dollars!",
+    "not_enough_crypto": "Not enough crypto!",
+    "purchased": "Purchased",
+    "exchanged": "Exchanged",
+    "round_complete": "Round complete!",
+    "level_up": "Level Up!",
+    "reason": "Reason",
+    "lost": "Lost",
+    "requires_level": "Requires level",
+    "need": "Need",
+    "missing": "Missing"
+  },
+  "rate_limiter": {
+    "title": "Rate Limiter",
+    "explanation": "Banks use 'Leaky Bucket' algorithms to detect rapid fraudulent attempts.",
+    "each_test": "Each card test fills the bucket",
+    "drains": "The bucket slowly drains over time",
+    "overflow_warning": "If it overflows (100%) = your IP gets",
+    "banned": "BANNED",
+    "bucket_level": "Bucket Level",
+    "fill_rate": "Fill Rate",
+    "drain_rate": "Drain Rate",
+    "per_req": "req",
+    "per_sec": "sec",
+    "safe": "Safe",
+    "critical": "Critical!",
+    "overflow": "OVERFLOW - IP BANNED",
+    "strategy_title": "Low and Slow Strategy",
+    "strategy_desc": "Real fraudsters wait between card tests. Space your tests apart!",
+    "level": "Level",
+    "each_test_adds": "Each card test adds +10%",
+    "drains_slowly": "Drains slowly over time",
+    "tip": "Wait between tests to let the bucket drain!"
+  },
+  "card_test": {
+    "goal": "GOAL: Get 1 Approved Card",
+    "goal_desc": "Each test fills the rate limiter. Don't overflow!",
+    "test_transaction": "Test Transaction",
+    "card_verified": "CARD VERIFIED - Ready to proceed!",
+    "click_to_test": "Click below to test a card",
+    "test_card": "Test Card",
+    "test_another": "Test Another Card",
+    "consecutive_declines": "Consecutive Declines",
+    "busted": "BUSTED",
+    "approved_valid": "APPROVED - Card is valid!",
+    "soft_decline_retry": "Soft Decline - Try again!",
+    "hard_decline_flagged": "HARD DECLINE - Card flagged!"
+  },
+  "cashout": {
+    "title": "Phase 4: Cash Out",
+    "subtitle": "Convert your access into real money",
+    "checkout_title": "Gift Card Purchase",
+    "gift_card": "Gift Card",
+    "complete_round": "Complete Round",
+    "cash_out_more": "Cash Out More",
+    "approved_after_review": "APPROVED (after review)",
+    "detected": "DETECTED!",
+    "manual_reviewer_flagged": "Manual reviewer flagged the transaction. Account locked.",
+    "order_cancelled": "Order cancelled. No payout, but you're safe.",
+    "try_smaller": "Try a smaller amount next time.",
+    "risk_preview": "Estimated Detection Risk",
+    "chance_detection": "chance of detection",
+    "dangerous": "DANGEROUS!",
+    "consider_lower": "Consider lower amount"
+  },
+  "fingerprint": {
+    "match_victim": "Clone Victim's Fingerprint",
+    "match_victim_desc": "Uses stealer logs data. IP, timezone, browser must all match.",
+    "common": "Common Identity",
+    "common_desc": "Windows 11 + Chrome + US East Coast. Blend in with millions of users.",
+    "rotating": "Rapidly Rotating",
+    "rotating_desc": "New fingerprint every transaction. Hard to build a profile on you.",
+    "unique_generator": "Fingerprint Generator",
+    "unique_generator_desc": "Auto-generates unique but believable fingerprints per account",
+    "persistent": "Persistent Identity",
+    "persistent_desc": "Maintains consistent fingerprint across all sessions. Builds trust score over time."
+  },
+  "card_test": {
+    "goal": "GOAL: Get 1 Approved Card",
+    "goal_desc": "Each test fills the rate limiter. Don't overflow!",
+    "test_transaction": "Test Transaction",
+    "click_to_test": "Click below to test a card",
+    "card_verified": "CARD VERIFIED - Ready to proceed!",
+    "test_another": "Test Another Card",
+    "test_card": "Test Card",
+    "consecutive_declines": "Consecutive Declines",
+    "three_busted": "3 = BUSTED",
+    "approved_valid": "APPROVED - Card is valid!",
+    "soft_decline_retry": "Soft Decline - Try again!",
+    "hard_decline_flagged": "HARD DECLINE - Card flagged!"
+  },
+  "rate_limiter": {
+    "title": "Rate Limiter",
+    "each_test_adds": "Each card test adds +10%",
+    "drains_slowly": "Drains slowly over time",
+    "level": "Level",
+    "safe": "Safe",
+    "tip": "Wait between tests to let the bucket drain!"
   }
 }

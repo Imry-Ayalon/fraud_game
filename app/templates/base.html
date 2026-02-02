@@ -217,16 +217,18 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-terminal-text animate-pulse"></span>
-                    <span>SYSTEM ONLINE</span>
+                    <span>{{ t.app.system_online if t.app else 'SYSTEM ONLINE' }}</span>
                 </div>
             </div>
         </footer>
     </div>
     
+    <!-- Game Constants (must load first) -->
+    <script src="/static/js/constants.js?v={{ settings.script_version }}"></script>
     <!-- Theme Manager -->
-    <script src="/static/js/theme-manager.js?v=11"></script>
+    <script src="/static/js/theme-manager.js?v={{ settings.script_version }}"></script>
     <!-- Game state (stored in localStorage) -->
-    <script src="/static/js/game.js?v=11"></script>
+    <script src="/static/js/game.js?v={{ settings.script_version }}"></script>
     <script>
         // Language toggle
         function toggleLanguage() {

@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     app_version: str = "1.0.0"
     debug: bool = False
     
+    # Script versioning - increment to bust browser cache
+    script_version: str = "20"
+    
     # Server
     host: str = "0.0.0.0"
     port: int = 8000

@@ -1,48 +1,23 @@
 /**
- * Phase Controllers - Evasion and Cash Out
+ * Evasion Phase & Cash Out Phase Controllers
+ * Handles fingerprint configuration, proxy selection, and checkout
  */
 
-// Evasion Phase Controller
+// =============================================================================
+// EVASION PHASE CONTROLLER
+// =============================================================================
+
 const EvasionPhase = {
     selectedMethod: null,
     proxyConfigured: false,
     fingerprintConfigured: false,
     
-    methodInfo: {
-        'ato': { 
-            name: '🔓 Account Takeover', 
-            fingerprintType: 'match',
-            description: 'For ATO, you MUST match the victim\'s device fingerprint. You have their stealer logs with browser data.'
-        },
-        'carding': { 
-            name: '💳 Carding', 
-            fingerprintType: 'blend',
-            description: 'For carding, blend in with common profiles or rapidly change identity to avoid pattern detection.'
-        },
-        'refund': { 
-            name: '📦 Refund Fraud', 
-            fingerprintType: 'blend',
-            description: 'For refund fraud, use a believable common profile. You\'re pretending to be a real customer.'
-        },
-        'triangulation': { 
-            name: '🔺 Triangulation', 
-            fingerprintType: 'blend',
-            description: 'For triangulation, blend in as a normal shopper. The victim is the real customer.'
-        },
-        'promo': { 
-            name: '🎁 Promo Abuse', 
-            fingerprintType: 'unique',
-            description: 'For promo abuse, each account needs a UNIQUE fingerprint. Same fingerprint = linked accounts = banned.'
-        },
-        'synthetic': { 
-            name: '🧬 Synthetic Identity', 
-            fingerprintType: 'consistent',
-            description: 'For synthetic identity, maintain a CONSISTENT fingerprint over time. You\'re building a fake person\'s history.'
-        }
-    },
+    // ==========================================================================
+    // INITIALIZATION
+    // ==========================================================================
     
     init() {
-        // Load the scheme selected in Phase 1 (permanent choice)
+        // Load scheme from Phase 1
         const selectedScheme = GameState.get('selectedScheme');
         if (selectedScheme) {
             this.selectedMethod = selectedScheme;
@@ -54,166 +29,167 @@ const EvasionPhase = {
         this.proxyConfigured = !!GameState.get('proxyType');
         this.fingerprintConfigured = !!GameState.get('fingerprintStrategy');
         
-        // Hide method selection section - scheme already chosen in Phase 1
-        const methodSection = document.getElementById('method-section');
-        if (methodSection) {
-            methodSection.classList.add('hidden');
-        }
+        // Hide method selection (scheme already chosen in Phase 1)
+        document.getElementById('method-section')?.classList.add('hidden');
         
-        // Show what scheme was selected at the top
-        this.showSchemeHeader();
-        
-        this.renderProxyOptions();
-        this.updateProxyUI();
+        this._showSchemeHeader();
+        this._renderProxyOptions();
+        this._updateProxyUI();
         
         if (this.selectedMethod) {
-            this.renderFingerprintForMethod();
+            this._renderFingerprintOptions();
         }
         
-        this.checkCanAdvance();
+        this._checkCanAdvance();
     },
     
-    showSchemeHeader() {
-        const methodInfo = this.methodInfo[this.selectedMethod];
-        if (!methodInfo) return;
+    // ==========================================================================
+    // SCHEME HEADER
+    // ==========================================================================
+    
+    _showSchemeHeader() {
+        const scheme = GAME_CONFIG.SCHEMES[this.selectedMethod];
+        if (!scheme) return;
         
-        // Add a header showing the selected scheme
         const evasionSection = document.querySelector('#phase-evasion .p-4.space-y-6');
-        if (evasionSection) {
-            const existingHeader = document.getElementById('scheme-header');
-            if (existingHeader) existingHeader.remove();
-            
-            const headerDiv = document.createElement('div');
-            headerDiv.id = 'scheme-header';
-            headerDiv.className = 'bg-terminal-accent/10 border border-terminal-accent/30 rounded p-4 mb-4';
-            headerDiv.innerHTML = `
-                <div class="flex items-center gap-3">
-                    <span class="text-2xl">${methodInfo.name.split(' ')[0]}</span>
-                    <div>
-                        <div class="font-bold text-terminal-accent">${methodInfo.name}</div>
-                        <div class="text-xs text-terminal-dim">${methodInfo.description}</div>
-                    </div>
+        if (!evasionSection) return;
+        
+        // Remove existing header
+        document.getElementById('scheme-header')?.remove();
+        
+        const headerDiv = document.createElement('div');
+        headerDiv.id = 'scheme-header';
+        headerDiv.className = 'bg-terminal-accent/10 border border-terminal-accent/30 rounded p-4 mb-4';
+        headerDiv.innerHTML = `
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">${scheme.icon}</span>
+                <div>
+                    <div class="font-bold text-terminal-accent">${this._getSchemeName(this.selectedMethod)}</div>
+                    <div class="text-xs text-terminal-dim">${this._getSchemeFingerTip(this.selectedMethod)}</div>
                 </div>
-            `;
-            evasionSection.insertBefore(headerDiv, evasionSection.firstChild);
-        }
+            </div>
+        `;
+        evasionSection.insertBefore(headerDiv, evasionSection.firstChild);
     },
     
-    renderFingerprintForMethod() {
+    _getSchemeName(methodId) {
+        const scheme = GAME_CONFIG.SCHEMES[methodId];
+        return `${scheme?.icon || ''} ${t(`schemes.${methodId}.name`, methodId)}`;
+    },
+    
+    _getSchemeFingerTip(methodId) {
+        return t(`schemes.${methodId}.fingerprint_tip`, '');
+    },
+    
+    // ==========================================================================
+    // FINGERPRINT CONFIGURATION
+    // ==========================================================================
+    
+    _renderFingerprintOptions() {
         const infoDiv = document.getElementById('fingerprint-info');
         const configDiv = document.getElementById('fingerprint-config');
         
         if (!this.selectedMethod || !infoDiv || !configDiv) return;
         
-        const info = this.methodInfo[this.selectedMethod];
+        const scheme = GAME_CONFIG.SCHEMES[this.selectedMethod];
         
-        // Update educational info
-        infoDiv.innerHTML = `<p class="text-terminal-dim text-xs leading-relaxed">${info.description}</p>`;
+        infoDiv.innerHTML = `<p class="text-terminal-dim text-xs leading-relaxed">${this._getSchemeFingerTip(this.selectedMethod)}</p>`;
         
-        // Render appropriate options based on method
-        if (info.fingerprintType === 'match') {
-            // ATO - must match victim
-            configDiv.innerHTML = `
-                <div class="bg-terminal-warning/10 border border-terminal-warning/30 rounded p-3 mb-3">
-                    <div class="font-bold text-terminal-warning text-sm mb-2">⚠️ Match Victim Required</div>
-                    <p class="text-xs text-terminal-dim">Using stealer logs to clone victim's browser fingerprint...</p>
-                </div>
+        const renderers = {
+            match: () => this._renderMatchFingerprint(configDiv),
+            blend: () => this._renderBlendFingerprint(configDiv),
+            unique: () => this._renderUniqueFingerprint(configDiv),
+            consistent: () => this._renderConsistentFingerprint(configDiv)
+        };
+        
+        const renderer = renderers[scheme.fingerprintType];
+        if (renderer) renderer();
+    },
+    
+    _renderMatchFingerprint(container) {
+        const fp = GAME_CONFIG.FINGERPRINT.match_victim;
+        container.innerHTML = `
+            <button 
+                onclick="EvasionPhase.selectFingerprint('match_victim')"
+                class="fingerprint-btn w-full p-4 border-2 border-terminal-warning rounded hover:bg-terminal-warning/20 transition-all text-left"
+                data-fp="match_victim"
+            >
+                <div class="font-bold text-terminal-warning">🎭 ${t('fingerprint.match_victim', "Clone Victim's Fingerprint")}</div>
+                <div class="text-xs text-terminal-dim mt-1">${t('fingerprint.match_victim_desc', 'Uses stealer logs data. IP, timezone, browser must all match.')}</div>
+                <div class="text-xs mt-2"><span class="text-terminal-text">$${fp.cost}</span></div>
+            </button>
+        `;
+    },
+    
+    _renderBlendFingerprint(container) {
+        const common = GAME_CONFIG.FINGERPRINT.common;
+        const rotating = GAME_CONFIG.FINGERPRINT.rotating;
+        
+        container.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <button 
-                    onclick="EvasionPhase.selectFingerprint('match_victim')"
-                    class="fingerprint-btn w-full p-4 border-2 border-terminal-warning rounded hover:bg-terminal-warning/20 transition-all text-left"
-                    data-fp="match_victim"
+                    onclick="EvasionPhase.selectFingerprint('common')"
+                    class="fingerprint-btn p-4 border-2 border-terminal-dim rounded hover:border-terminal-text transition-all text-left"
+                    data-fp="common"
                 >
-                    <div class="font-bold text-terminal-warning">🎭 Clone Victim's Fingerprint</div>
-                    <div class="text-xs text-terminal-dim mt-1">Uses stealer logs data. IP, timezone, browser must all match.</div>
-                    <div class="text-xs mt-2"><span class="text-terminal-text">Cost: $50</span> | <span class="text-green-400">Risk: Low (if done right)</span></div>
+                    <div class="font-bold text-terminal-text">🌐 ${t('fingerprint.common', 'Common Identity')}</div>
+                    <div class="text-xs text-terminal-dim mt-1">${t('fingerprint.common_desc', 'Windows 11 + Chrome + US East Coast. Blend in with millions.')}</div>
+                    <div class="text-xs mt-2"><span class="text-terminal-text">$${common.cost}</span></div>
                 </button>
-            `;
-        } else if (info.fingerprintType === 'blend') {
-            // Carding, Refund, Triangulation - blend or rotate
-            configDiv.innerHTML = `
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <button 
-                        onclick="EvasionPhase.selectFingerprint('common')"
-                        class="fingerprint-btn p-4 border-2 border-terminal-dim rounded hover:border-terminal-text transition-all text-left"
-                        data-fp="common"
-                    >
-                        <div class="font-bold text-terminal-text">🌐 Common Identity</div>
-                        <div class="text-xs text-terminal-dim mt-1">Windows 11 + Chrome + US East Coast</div>
-                        <div class="text-xs text-terminal-dim">Blend in with millions of users</div>
-                        <div class="text-xs mt-2"><span class="text-terminal-text">Cost: $20</span> | <span class="text-terminal-warning">Risk: Medium</span></div>
-                    </button>
-                    <button 
-                        onclick="EvasionPhase.selectFingerprint('rotating')"
-                        class="fingerprint-btn p-4 border-2 border-terminal-dim rounded hover:border-terminal-accent transition-all text-left"
-                        data-fp="rotating"
-                    >
-                        <div class="font-bold text-terminal-accent">🔄 Rapidly Rotating</div>
-                        <div class="text-xs text-terminal-dim mt-1">New fingerprint every transaction</div>
-                        <div class="text-xs text-terminal-dim">Hard to build a profile on you</div>
-                        <div class="text-xs mt-2"><span class="text-terminal-warning">Cost: $100</span> | <span class="text-green-400">Risk: Low</span></div>
-                    </button>
-                </div>
-            `;
-        } else if (info.fingerprintType === 'unique') {
-            // Promo abuse - each account unique
-            configDiv.innerHTML = `
-                <div class="bg-green-500/10 border border-green-500/30 rounded p-3 mb-3">
-                    <div class="font-bold text-green-400 text-sm mb-2">🎯 Each Account Needs Unique Fingerprint</div>
-                    <p class="text-xs text-terminal-dim">Same fingerprint across accounts = instant detection!</p>
-                </div>
                 <button 
-                    onclick="EvasionPhase.selectFingerprint('unique_generator')"
-                    class="fingerprint-btn w-full p-4 border-2 border-green-500/50 rounded hover:bg-green-500/20 transition-all text-left"
-                    data-fp="unique_generator"
+                    onclick="EvasionPhase.selectFingerprint('rotating')"
+                    class="fingerprint-btn p-4 border-2 border-terminal-dim rounded hover:border-terminal-accent transition-all text-left"
+                    data-fp="rotating"
                 >
-                    <div class="font-bold text-green-400">🎲 Fingerprint Generator</div>
-                    <div class="text-xs text-terminal-dim mt-1">Auto-generates unique but believable fingerprints per account</div>
-                    <div class="text-xs mt-2"><span class="text-terminal-warning">Cost: $5/account</span> | <span class="text-green-400">Risk: Very Low</span></div>
+                    <div class="font-bold text-terminal-accent">🔄 ${t('fingerprint.rotating', 'Rapidly Rotating')}</div>
+                    <div class="text-xs text-terminal-dim mt-1">${t('fingerprint.rotating_desc', 'New fingerprint every transaction. Hard to profile.')}</div>
+                    <div class="text-xs mt-2"><span class="text-terminal-warning">$${rotating.cost}</span></div>
                 </button>
-            `;
-        } else if (info.fingerprintType === 'consistent') {
-            // Synthetic - maintain consistency
-            configDiv.innerHTML = `
-                <div class="bg-purple-500/10 border border-purple-500/30 rounded p-3 mb-3">
-                    <div class="font-bold text-purple-400 text-sm mb-2">🧬 Build a Believable Fake Person</div>
-                    <p class="text-xs text-terminal-dim">Synthetic identities need consistent history. Same device, same patterns.</p>
-                </div>
-                <button 
-                    onclick="EvasionPhase.selectFingerprint('persistent')"
-                    class="fingerprint-btn w-full p-4 border-2 border-purple-500/50 rounded hover:bg-purple-500/20 transition-all text-left"
-                    data-fp="persistent"
-                >
-                    <div class="font-bold text-purple-400">👤 Persistent Identity</div>
-                    <div class="text-xs text-terminal-dim mt-1">Maintains consistent fingerprint across all sessions</div>
-                    <div class="text-xs text-terminal-dim">Builds trust score over time (lower risk the longer you use it)</div>
-                    <div class="text-xs mt-2"><span class="text-terminal-text">Cost: $150 setup</span> | <span class="text-purple-400">Risk: Decreases over time</span></div>
-                </button>
-            `;
-        }
+            </div>
+        `;
+    },
+    
+    _renderUniqueFingerprint(container) {
+        const fp = GAME_CONFIG.FINGERPRINT.unique_generator;
+        container.innerHTML = `
+            <button 
+                onclick="EvasionPhase.selectFingerprint('unique_generator')"
+                class="fingerprint-btn w-full p-4 border-2 border-green-500/50 rounded hover:bg-green-500/20 transition-all text-left"
+                data-fp="unique_generator"
+            >
+                <div class="font-bold text-green-400">🎲 ${t('fingerprint.unique_generator', 'Fingerprint Generator')}</div>
+                <div class="text-xs text-terminal-dim mt-1">${t('fingerprint.unique_generator_desc', 'Auto-generates unique but believable fingerprints per account')}</div>
+                <div class="text-xs mt-2"><span class="text-terminal-warning">$${fp.cost}</span></div>
+            </button>
+        `;
+    },
+    
+    _renderConsistentFingerprint(container) {
+        const fp = GAME_CONFIG.FINGERPRINT.persistent;
+        container.innerHTML = `
+            <button 
+                onclick="EvasionPhase.selectFingerprint('persistent')"
+                class="fingerprint-btn w-full p-4 border-2 border-purple-500/50 rounded hover:bg-purple-500/20 transition-all text-left"
+                data-fp="persistent"
+            >
+                <div class="font-bold text-purple-400">👤 ${t('fingerprint.persistent', 'Persistent Identity')}</div>
+                <div class="text-xs text-terminal-dim mt-1">${t('fingerprint.persistent_desc', 'Maintains consistent fingerprint. Builds trust over time.')}</div>
+                <div class="text-xs mt-2"><span class="text-terminal-text">$${fp.cost}</span></div>
+            </button>
+        `;
     },
     
     selectFingerprint(strategy) {
-        const costs = {
-            'match_victim': 50,
-            'common': 20,
-            'rotating': 100,
-            'unique_generator': 5,
-            'persistent': 150
-        };
+        const fpConfig = GAME_CONFIG.FINGERPRINT[strategy];
+        if (!fpConfig) return;
         
-        const cost = costs[strategy] || 0;
-        const currentDollars = GameState.state?.dollars || 0;
-        
-        if (currentDollars < cost) {
-            alert(`Not enough dollars! You have $${currentDollars}, need $${cost}`);
+        const currentDollars = GameState.get('dollars') || 0;
+        if (currentDollars < fpConfig.cost) {
+            Message.error(`${t('messages.not_enough_dollars', 'Not enough dollars!')} $${currentDollars}`);
             return;
         }
         
-        // Deduct cost
-        GameState.state.dollars = currentDollars - cost;
-        GameState.save();
-        GameState.updateUI();
-        
+        GameState.spendDollars(fpConfig.cost);
         GameState.set('fingerprintStrategy', strategy);
         this.fingerprintConfigured = true;
         
@@ -225,113 +201,112 @@ const EvasionPhase = {
             }
         });
         
-        this.checkCanAdvance();
+        Message.success(`${t('fingerprint.configured', 'Fingerprint configured!')} -$${fpConfig.cost}`);
+        this._checkCanAdvance();
     },
     
-    updateProxyUI() {
-        const statusDiv = document.getElementById('proxy-status');
-        const typeSpan = document.getElementById('proxy-type-display');
-        const proxyType = GameState.get('proxyType');
-        
-        if (proxyType && statusDiv && typeSpan) {
-            typeSpan.textContent = proxyType === 'residential' ? '✓ Residential Proxy' : '⚠️ Datacenter Proxy';
-            typeSpan.className = proxyType === 'residential' ? 'font-bold ml-2 text-terminal-text' : 'font-bold ml-2 text-terminal-warning';
-            statusDiv.classList.remove('hidden');
-            this.proxyConfigured = true;
-        }
-    },
+    // ==========================================================================
+    // PROXY CONFIGURATION
+    // ==========================================================================
     
-    checkCanAdvance() {
-        const btn = document.getElementById('evasion-advance-btn');
-        const canAdvance = this.selectedMethod && this.proxyConfigured && this.fingerprintConfigured;
-        
-        if (btn) {
-            btn.disabled = !canAdvance;
-        }
-    },
-    
-    renderProxyOptions() {
+    _renderProxyOptions() {
         const container = document.getElementById('proxy-options');
         if (!container) return;
         
-        const t = window.TRANSLATIONS?.evasion?.proxy || {};
+        const dcProxy = GAME_CONFIG.PROXY.datacenter;
+        const resProxy = GAME_CONFIG.PROXY.residential;
         
         container.innerHTML = `
             <button 
                 onclick="EvasionPhase.selectProxy('datacenter')"
                 class="p-4 border border-terminal-dim rounded hover:border-terminal-warning transition-all text-left"
             >
-                <div class="font-bold text-terminal-warning mb-1">${t.datacenter || 'Datacenter Proxy'}</div>
-                <div class="text-xs text-terminal-dim">${t.datacenter_desc || 'Cheap ($10), High Detection Risk'}</div>
-                <div class="text-xs text-terminal-warning mt-2">+40% Base Heat</div>
+                <div class="font-bold text-terminal-warning mb-1">${t('evasion.proxy.datacenter', 'Datacenter Proxy')}</div>
+                <div class="text-xs text-terminal-dim">${t('evasion.proxy.datacenter_desc', 'Cheap, High Detection Risk')}</div>
+                <div class="text-xs text-terminal-warning mt-2">+${dcProxy.heat}% ${t('common.base_heat', 'Base Heat')}</div>
             </button>
             <button 
                 onclick="EvasionPhase.selectProxy('residential')"
                 class="p-4 border border-terminal-dim rounded hover:border-terminal-text transition-all text-left"
             >
-                <div class="font-bold text-terminal-text mb-1">${t.residential || 'Residential Proxy'}</div>
-                <div class="text-xs text-terminal-dim">${t.residential_desc || 'Expensive ($200), Low Detection Risk'}</div>
-                <div class="text-xs text-terminal-text mt-2">+0% Base Heat</div>
+                <div class="font-bold text-terminal-text mb-1">${t('evasion.proxy.residential', 'Residential Proxy')}</div>
+                <div class="text-xs text-terminal-dim">${t('evasion.proxy.residential_desc', 'Expensive, Low Detection Risk')}</div>
+                <div class="text-xs text-terminal-text mt-2">+${resProxy.heat}% ${t('common.base_heat', 'Base Heat')}</div>
             </button>
         `;
     },
     
     selectProxy(type) {
-        const cost = type === 'datacenter' ? 10 : 200;
-        const currentDollars = GameState.state?.dollars || 0;
+        const proxyConfig = GAME_CONFIG.PROXY[type];
+        if (!proxyConfig) return;
         
-        if (currentDollars < cost) {
-            alert(`Not enough dollars! You have $${currentDollars}`);
+        const currentDollars = GameState.get('dollars') || 0;
+        if (currentDollars < proxyConfig.cost) {
+            Message.error(`${t('messages.not_enough_dollars', 'Not enough dollars!')} $${currentDollars}`);
             return;
         }
         
-        // Deduct dollars
-        GameState.state.dollars = currentDollars - cost;
-        GameState.save();
-        GameState.updateUI();
-        
+        GameState.spendDollars(proxyConfig.cost);
         GameState.set('proxyType', type);
-        GameState.set('proxyCost', cost);
+        GameState.set('proxyCost', proxyConfig.cost);
         
-        if (type === 'datacenter') {
-            GameState.state.heat = Math.min(100, (GameState.state.heat || 0) + 40);
-            GameState.save();
-            GameState.updateUI();
+        if (proxyConfig.heat > 0) {
+            GameState.addHeat(proxyConfig.heat, 'proxy_selection');
             
-            // Check for bust
-            if (GameState.state.heat >= 100) {
+            if (GameState.get('heat') >= GAME_CONFIG.HEAT.BUST_THRESHOLD) {
                 setTimeout(() => GameEngine.getBusted('datacenter_proxy_detected'), 500);
+                return;
             }
         }
         
-        // Mark as configured and update UI
         this.proxyConfigured = true;
-        this.updateProxyUI();
-        this.checkCanAdvance();
+        this._updateProxyUI();
+        this._checkCanAdvance();
         
-        // Show success message instead of alert
+        const proxyName = t(`evasion.proxy.${type}`, type);
+        const heatMsg = proxyConfig.heat > 0 ? ` (+${proxyConfig.heat}% ${t('heat_meter.title', 'heat')})` : '';
+        Message.success(`${proxyName} ${t('evasion.proxy.configured', 'configured!')} -$${proxyConfig.cost}${heatMsg}`);
+    },
+    
+    _updateProxyUI() {
         const statusDiv = document.getElementById('proxy-status');
-        if (statusDiv) {
-            statusDiv.innerHTML = `
-                <span class="text-terminal-text">✓ ${type === 'residential' ? 'Residential' : 'Datacenter'} proxy configured!</span>
-                <span class="text-terminal-dim ml-2">Cost: $${cost}</span>
-                ${type === 'datacenter' ? '<span class="text-terminal-warning ml-2">(+40% heat)</span>' : ''}
-            `;
+        const typeSpan = document.getElementById('proxy-type-display');
+        const proxyType = GameState.get('proxyType');
+        
+        if (proxyType && statusDiv && typeSpan) {
+            const proxyName = t(`evasion.proxy.${proxyType}`, proxyType);
+            const icon = proxyType === 'residential' ? '✓' : '⚠️';
+            typeSpan.textContent = `${icon} ${proxyName}`;
+            typeSpan.className = proxyType === 'residential' ? 'font-bold ml-2 text-terminal-text' : 'font-bold ml-2 text-terminal-warning';
             statusDiv.classList.remove('hidden');
         }
+    },
+    
+    // ==========================================================================
+    // PHASE ADVANCEMENT
+    // ==========================================================================
+    
+    _checkCanAdvance() {
+        const btn = document.getElementById('evasion-advance-btn');
+        if (!btn) return;
+        
+        const canAdvance = this.selectedMethod && this.proxyConfigured && this.fingerprintConfigured;
+        btn.disabled = !canAdvance;
     }
 };
 
 
-// Cash Out Phase Controller (Phase 4)
+// =============================================================================
+// CASH OUT PHASE CONTROLLER (Phase 4)
+// =============================================================================
+
 const LaunderingPhase = {
+    currentAmount: 0,
+    
     init() {
-        // Check if already busted from heat
-        const heat = GameState.state?.heat || 0;
-        if (heat >= 100) {
-            setTimeout(() => {
-                GameEngine.getBusted('heat_exceeded');
-            }, 500);
+        const heat = GameState.get('heat') || 0;
+        if (heat >= GAME_CONFIG.HEAT.BUST_THRESHOLD) {
+            setTimeout(() => GameEngine.getBusted('heat_exceeded'), 500);
             return;
         }
         
@@ -342,66 +317,42 @@ const LaunderingPhase = {
         const container = document.getElementById('checkout-ui');
         if (!container) return;
         
-        const t = window.TRANSLATIONS?.laundering?.checkout || {};
         const method = GameState.get('fraudMethod');
-        const methodNames = {
-            'ato': 'Account Takeover',
-            'carding': 'Carding',
-            'refund': 'Refund Fraud',
-            'triangulation': 'Triangulation',
-            'promo': 'Promo Abuse',
-            'synthetic': 'Synthetic Identity'
-        };
+        const methodName = t(`schemes.${method}.name`, method);
+        const amounts = GAME_CONFIG.CASHOUT.AMOUNTS;
         
         container.innerHTML = `
-            <!-- Method summary -->
             <div class="bg-terminal-dim/20 rounded p-3 mb-4 text-sm">
-                <span class="text-terminal-dim">Attack Method:</span>
-                <span class="font-bold ml-2">${methodNames[method] || method}</span>
+                <span class="font-bold">${methodName}</span>
             </div>
             
             <div class="text-center">
                 <div class="text-4xl mb-4">🎁</div>
-                <div class="text-lg mb-2">Cash Out - Gift Card Purchase</div>
-                
-                <!-- Educational warning -->
-                <div class="bg-terminal-warning/10 border border-terminal-warning/30 rounded p-3 mb-4 text-xs">
-                    <strong>⚠️ Higher amounts = Higher risk!</strong>
-                    <br>Large purchases trigger manual review. Start small to test the waters.
-                </div>
+                <div class="text-lg mb-2">${t('cashout.checkout_title', 'Gift Card Purchase')}</div>
                 
                 <div class="mb-4">
-                    <label class="text-sm text-terminal-dim">${t.amount || 'Amount'}</label>
+                    <label class="text-sm text-terminal-dim">${t('laundering.checkout.amount', 'Amount')}</label>
                     <select id="checkout-amount" class="input-terminal ml-2" onchange="LaunderingPhase.updateRiskPreview()">
-                        <option value="25" selected>$25 (Safest)</option>
-                        <option value="50">$50 (Low Risk)</option>
-                        <option value="100">$100 (Medium Risk)</option>
-                        <option value="250">$250 (High Risk)</option>
-                        <option value="500">$500 (Very High Risk)</option>
-                        <option value="1000">$1000 (Extreme Risk)</option>
+                        ${amounts.map((amt, i) => `<option value="${amt}" ${i === 0 ? 'selected' : ''}>$${amt}</option>`).join('')}
                     </select>
                 </div>
                 
-                <!-- Risk preview -->
                 <div id="risk-preview" class="mb-4 p-3 bg-terminal-dim/10 rounded">
-                    <div class="text-sm text-terminal-dim mb-1">Estimated Detection Risk:</div>
+                    <div class="text-sm text-terminal-dim mb-1">${t('cashout.risk_preview', 'Estimated Detection Risk')}:</div>
                     <div id="risk-bar" class="h-4 bg-gray-700 rounded overflow-hidden">
-                        <div id="risk-fill" class="h-full bg-green-500 transition-all" style="width: 15%"></div>
+                        <div id="risk-fill" class="h-full bg-green-500 transition-all" style="width: 0%"></div>
                     </div>
-                    <div id="risk-percent" class="text-xs mt-1 text-terminal-dim">~15% chance of detection</div>
+                    <div id="risk-percent" class="text-xs mt-1 text-terminal-dim">~0% ${t('common.chance_of_detection', 'chance of detection')}</div>
                 </div>
                 
                 <div id="checkout-result" class="mb-4 min-h-16"></div>
                 
-                <button 
-                    onclick="LaunderingPhase.attemptCheckout()"
-                    class="btn-terminal px-8 py-3"
-                >
-                    💳 Complete Purchase
+                <button onclick="LaunderingPhase.attemptCheckout()" class="btn-terminal px-8 py-3">
+                    💳 ${t('buttons.confirm', 'Complete Purchase')}
                 </button>
                 
                 <div class="mt-4 text-xs text-terminal-dim">
-                    Current Heat: <span id="current-heat">${GameState.get('heat')}%</span>
+                    ${t('heat_meter.title', 'Heat')}: <span id="current-heat">${GameState.get('heat')}%</span>
                 </div>
             </div>
         `;
@@ -413,178 +364,162 @@ const LaunderingPhase = {
         const amountEl = document.getElementById('checkout-amount');
         const amount = parseInt(amountEl?.value) || 100;
         
-        // Calculate risk based on amount and current state
         const state = GameState.state;
         const baseHeat = state.heat || 0;
         
-        // Amount-based risk multiplier
-        let amountRisk = 0;
-        if (amount <= 25) amountRisk = 0;      // Safest - near zero risk
-        else if (amount <= 50) amountRisk = 8;
-        else if (amount <= 100) amountRisk = 18;
-        else if (amount <= 250) amountRisk = 35;
-        else if (amount <= 500) amountRisk = 55;
-        else amountRisk = 80;
+        // Amount-based risk
+        const amountRisk = GAME_CONFIG.CASHOUT.RISK_BY_AMOUNT[amount] || 50;
         
-        // Method-based risk modifier
+        // Method modifier
         const method = state.fraudMethod;
-        let methodMod = 1.0;
-        if (method === 'promo') methodMod = 0.5;  // Very safe
-        else if (method === 'synthetic') methodMod = 0.3;  // Very safe if built up
-        else if (method === 'refund') methodMod = 0.7;
-        else if (method === 'carding') methodMod = 1.5;  // Dangerous
+        const schemeConfig = GAME_CONFIG.SCHEMES[method];
+        const methodMod = schemeConfig?.riskMod || 1.0;
         
-        // Fingerprint/proxy modifiers
+        // Proxy modifier
         const proxy = state.proxyType;
-        let proxyMod = proxy === 'residential' ? 0.8 : 1.3;
+        const proxyMod = GAME_CONFIG.PROXY[proxy]?.riskMod || 1.0;
         
+        // Fingerprint modifier
         const fingerprint = state.fingerprintStrategy;
-        let fpMod = 1.0;
-        if (fingerprint === 'rotating') fpMod = 0.7;
-        else if (fingerprint === 'common') fpMod = 1.0;
-        else if (fingerprint === 'match_victim') fpMod = 0.6;
+        const fpMod = GAME_CONFIG.FINGERPRINT[fingerprint]?.riskMod || 1.0;
         
-        const totalRisk = Math.min(95, Math.round((baseHeat * 0.3 + amountRisk) * methodMod * proxyMod * fpMod));
+        const totalRisk = Math.min(
+            GAME_CONFIG.CASHOUT.MAX_RISK,
+            Math.round((baseHeat * 0.3 + amountRisk) * methodMod * proxyMod * fpMod)
+        );
         
-        // Update UI
+        this._updateRiskUI(totalRisk);
+        
+        return totalRisk;
+    },
+    
+    _updateRiskUI(totalRisk) {
         const fillEl = document.getElementById('risk-fill');
         const percentEl = document.getElementById('risk-percent');
         
         if (fillEl) {
             fillEl.style.width = `${totalRisk}%`;
             
-            if (totalRisk < 25) {
-                fillEl.style.background = '#22c55e';
-            } else if (totalRisk < 50) {
-                fillEl.style.background = '#eab308';
-            } else if (totalRisk < 75) {
-                fillEl.style.background = '#f97316';
-            } else {
-                fillEl.style.background = '#ef4444';
-            }
+            const colors = ['#22c55e', '#eab308', '#f97316', '#ef4444'];
+            const colorIdx = totalRisk < 25 ? 0 : totalRisk < 50 ? 1 : totalRisk < 75 ? 2 : 3;
+            fillEl.style.background = colors[colorIdx];
         }
         
         if (percentEl) {
-            let riskText = `~${totalRisk}% chance of detection`;
-            if (totalRisk >= 75) riskText += ' ⚠️ DANGEROUS!';
-            else if (totalRisk >= 50) riskText += ' - Consider lower amount';
+            const chanceText = t('common.chance_of_detection', 'chance of detection');
+            let riskText = `~${totalRisk}% ${chanceText}`;
+            
+            if (totalRisk >= 75) {
+                riskText += ` ⚠️ ${t('cashout.dangerous', 'DANGEROUS!')}`;
+            } else if (totalRisk >= 50) {
+                riskText += ` - ${t('cashout.consider_lower', 'Consider lower amount')}`;
+            }
+            
             percentEl.textContent = riskText;
         }
-        
-        return totalRisk;
     },
     
     attemptCheckout() {
         const amountEl = document.getElementById('checkout-amount');
         const amount = parseInt(amountEl?.value) || 100;
         const resultEl = document.getElementById('checkout-result');
-        const t = window.TRANSLATIONS?.laundering?.checkout || {};
         
-        // Get calculated risk
         const riskScore = this.updateRiskPreview();
-        
-        // Roll the dice
         const roll = Math.random() * 100;
         
         let result;
         if (roll > riskScore) {
-            // Success! Lower than risk = approved
             result = 'approved';
         } else if (roll > riskScore * 0.5) {
-            // Partial - manual review
             result = 'manual_review';
         } else {
-            // Failed - declined
             result = 'declined';
         }
         
+        const handlers = {
+            approved: () => this._handleApproved(resultEl, amount),
+            manual_review: () => this._handleManualReview(resultEl, amount),
+            declined: () => this._handleDeclined(resultEl)
+        };
+        
+        handlers[result]();
+    },
+    
+    _handleApproved(resultEl, amount) {
         if (resultEl) {
-            if (result === 'approved') {
-                resultEl.innerHTML = `
-                    <div class="text-terminal-text text-2xl font-bold mb-2">✓ ${t.approved || 'APPROVED!'}</div>
-                    <div class="text-sm">Gift card code: ${this.generateCode()}</div>
-                    <div class="text-xs text-terminal-dim mt-2">+$${amount} to your payout</div>
-                    <div class="mt-4 flex justify-center gap-4">
-                        <button onclick="LaunderingPhase.renderCheckout()" class="btn-terminal">🎁 Cash Out More</button>
-                        <button onclick="GameEngine.completeRound()" class="btn-terminal success">✓ Complete Round</button>
-                    </div>
-                `;
-                // Add earnings
-                GameState.state.dollars = (GameState.state.dollars || 0) + amount;
-                GameState.save();
-                GameState.updateUI();
-            } else if (result === 'manual_review') {
-                this.currentAmount = amount;
-                resultEl.innerHTML = `
-                    <div class="text-terminal-warning text-xl font-bold mb-2">⏳ ${t.manual_review || 'MANUAL REVIEW'}</div>
-                    <div class="text-xs text-terminal-dim mb-3">Order flagged for human review. 40% chance of detection if you wait.</div>
-                    <div class="flex justify-center gap-4">
-                        <button onclick="LaunderingPhase.waitReview()" class="btn-terminal warning">🎲 Wait (Risky)</button>
-                        <button onclick="LaunderingPhase.cancelOrder()" class="btn-terminal">❌ Cancel (Safe)</button>
-                    </div>
-                `;
-            } else {
-                resultEl.innerHTML = `
-                    <div class="text-terminal-danger text-2xl font-bold">✗ ${t.declined || 'DECLINED'}</div>
-                    <div class="text-xs text-terminal-dim mt-2">Transaction blocked. +30% heat added.</div>
-                `;
-                GameState.state.heat = Math.min(100, (GameState.state.heat || 0) + 30);
-                GameState.save();
-                GameState.updateUI();
-                
-                // Update heat display
-                const heatEl = document.getElementById('current-heat');
-                if (heatEl) heatEl.textContent = `${GameState.state.heat}%`;
-                
-                // Check for bust
-                if (GameState.state.heat >= 100) {
-                    setTimeout(() => GameEngine.getBusted('checkout_declined_heat'), 1500);
-                }
-            }
+            resultEl.innerHTML = `
+                <div class="text-terminal-text text-2xl font-bold mb-2">✓ ${t('cashout.approved', 'APPROVED!')}</div>
+                <div class="text-sm">${t('cashout.gift_card_code', 'Gift card code')}: ${this._generateCode()}</div>
+                <div class="text-xs text-terminal-dim mt-2">+$${amount} ${t('cashout.to_payout', 'to your payout')}</div>
+                <div class="mt-4 flex justify-center gap-4">
+                    <button onclick="LaunderingPhase.renderCheckout()" class="btn-terminal">🎁 ${t('cashout.cash_out_more', 'Cash Out More')}</button>
+                    <button onclick="GameEngine.completeRound()" class="btn-terminal success">✓ ${t('cashout.complete_round', 'Complete Round')}</button>
+                </div>
+            `;
+        }
+        
+        GameState.addDollars(amount);
+    },
+    
+    _handleManualReview(resultEl, amount) {
+        this.currentAmount = amount;
+        
+        if (resultEl) {
+            const detectChance = Math.round(GAME_CONFIG.CASHOUT.MANUAL_REVIEW_DETECTION_CHANCE * 100);
+            resultEl.innerHTML = `
+                <div class="text-terminal-warning text-xl font-bold mb-2">⏳ ${t('cashout.manual_review', 'MANUAL REVIEW')}</div>
+                <div class="text-xs text-terminal-dim mb-3">${t('cashout.flagged_for_review', 'Order flagged for human review.')} ${detectChance}% ${t('common.chance_of_detection', 'chance of detection')}.</div>
+                <div class="flex justify-center gap-4">
+                    <button onclick="LaunderingPhase.waitReview()" class="btn-terminal warning">🎲 ${t('cashout.wait_risky', 'Wait (Risky)')}</button>
+                    <button onclick="LaunderingPhase.cancelOrder()" class="btn-terminal">❌ ${t('cashout.cancel_safe', 'Cancel (Safe)')}</button>
+                </div>
+            `;
         }
     },
     
-    generateCode() {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let code = '';
-        for (let i = 0; i < 16; i++) {
-            if (i > 0 && i % 4 === 0) code += '-';
-            code += chars[Math.floor(Math.random() * chars.length)];
+    _handleDeclined(resultEl) {
+        if (resultEl) {
+            resultEl.innerHTML = `
+                <div class="text-terminal-danger text-2xl font-bold">✗ ${t('cashout.declined', 'DECLINED')}</div>
+                <div class="text-xs text-terminal-dim mt-2">${t('cashout.transaction_blocked', 'Transaction blocked.')} +${GAME_CONFIG.HEAT.CHECKOUT_DECLINED}% ${t('heat_meter.title', 'heat')}.</div>
+            `;
         }
-        return code;
+        
+        GameState.addHeat(GAME_CONFIG.HEAT.CHECKOUT_DECLINED, 'checkout_declined');
+        
+        // Update heat display
+        const heatEl = document.getElementById('current-heat');
+        if (heatEl) heatEl.textContent = `${GameState.get('heat')}%`;
+        
+        if (GameState.get('heat') >= GAME_CONFIG.HEAT.BUST_THRESHOLD) {
+            setTimeout(() => GameEngine.getBusted('checkout_declined_heat'), 1500);
+        }
     },
-    
-    currentAmount: 0,
     
     waitReview() {
         const resultEl = document.getElementById('checkout-result');
         
-        // 40% chance of detection while waiting
-        if (Math.random() < 0.4) {
+        if (Math.random() < GAME_CONFIG.CASHOUT.MANUAL_REVIEW_DETECTION_CHANCE) {
             if (resultEl) {
                 resultEl.innerHTML = `
-                    <div class="text-terminal-danger text-2xl font-bold">🚨 DETECTED!</div>
-                    <div class="text-xs text-terminal-dim mt-2">Manual reviewer flagged the transaction. Account locked.</div>
+                    <div class="text-terminal-danger text-2xl font-bold">🚨 ${t('cashout.detected', 'DETECTED!')}</div>
+                    <div class="text-xs text-terminal-dim mt-2">${t('cashout.manual_reviewer_flagged', 'Manual reviewer flagged the transaction.')}</div>
                 `;
             }
-            setTimeout(() => {
-                GameEngine.getBusted('manual_review_detected');
-            }, 2000);
+            setTimeout(() => GameEngine.getBusted('manual_review_detected'), 2000);
         } else {
             if (resultEl) {
                 resultEl.innerHTML = `
-                    <div class="text-terminal-text text-2xl font-bold mb-2">✓ APPROVED (after review)</div>
-                    <div class="text-sm">Gift card code: ${this.generateCode()}</div>
-                    <div class="text-xs text-terminal-dim mt-2">+$${this.currentAmount} to your payout. Lucky!</div>
+                    <div class="text-terminal-text text-2xl font-bold mb-2">✓ ${t('cashout.approved_after_review', 'APPROVED (after review)')}</div>
+                    <div class="text-sm">${t('cashout.gift_card_code', 'Gift card code')}: ${this._generateCode()}</div>
+                    <div class="text-xs text-terminal-dim mt-2">+$${this.currentAmount} ${t('cashout.lucky', 'Lucky!')}</div>
                     <div class="mt-4 flex justify-center gap-4">
-                        <button onclick="LaunderingPhase.renderCheckout()" class="btn-terminal">🎁 Cash Out More</button>
-                        <button onclick="GameEngine.completeRound()" class="btn-terminal success">✓ Complete Round</button>
+                        <button onclick="LaunderingPhase.renderCheckout()" class="btn-terminal">🎁 ${t('cashout.cash_out_more', 'Cash Out More')}</button>
+                        <button onclick="GameEngine.completeRound()" class="btn-terminal success">✓ ${t('cashout.complete_round', 'Complete Round')}</button>
                     </div>
                 `;
             }
-            GameState.state.dollars = (GameState.state.dollars || 0) + this.currentAmount;
-            GameState.save();
-            GameState.updateUI();
+            GameState.addDollars(this.currentAmount);
         }
     },
     
@@ -592,13 +527,27 @@ const LaunderingPhase = {
         const resultEl = document.getElementById('checkout-result');
         if (resultEl) {
             resultEl.innerHTML = `
-                <div class="text-terminal-dim">Order cancelled. No payout, but you're safe.</div>
-                <div class="text-xs mt-2">Try a smaller amount next time.</div>
+                <div class="text-terminal-dim">${t('cashout.order_cancelled', 'Order cancelled. No payout, but you\'re safe.')}</div>
+                <div class="text-xs mt-2">${t('cashout.try_smaller', 'Try a smaller amount next time.')}</div>
             `;
         }
+    },
+    
+    _generateCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 16; i++) {
+            if (i > 0 && i % 4 === 0) code += '-';
+            code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return code;
     }
 };
 
+
+// =============================================================================
+// EXPORTS
+// =============================================================================
 
 window.EvasionPhase = EvasionPhase;
 window.LaunderingPhase = LaunderingPhase;

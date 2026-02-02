@@ -147,13 +147,13 @@
                 <div id="method-selection-section" class="border border-terminal-dim/30 rounded p-4">
                     <h3 class="font-bold mb-4 flex items-center gap-2">
                         <span class="text-terminal-accent">🎯</span>
-                        Choose Your Scheme
+                        {{ t.schemes.choose_title if t.schemes else 'Choose Your Scheme' }}
                     </h3>
                     
                     <!-- Educational Info -->
                     <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
                         <p class="text-terminal-dim text-xs leading-relaxed">
-                            <strong>Choose wisely - this decision is permanent!</strong> Each method has different risk levels, payouts, and required tools. Your choice determines what items you'll need to buy on the Dark Web.
+                            <strong>{{ t.schemes.choose_warning if t.schemes else 'Choose wisely - this decision is permanent!' }}</strong> {{ t.schemes.choose_desc if t.schemes else 'Each method has different risk levels, payouts, and required tools.' }}
                         </p>
                     </div>
                     
@@ -164,13 +164,13 @@
                             data-scheme="ato"
                         >
                             <div class="flex justify-between items-start mb-2">
-                                <span class="font-bold text-terminal-warning">🔓 Account Takeover</span>
+                                <span class="font-bold text-terminal-warning">🔓 {{ t.schemes.ato.name if t.schemes else 'Account Takeover' }}</span>
                                 <span class="text-xs px-1.5 py-0.5 bg-terminal-warning/20 text-terminal-warning rounded">L2</span>
                             </div>
-                            <div class="text-xs text-terminal-dim mb-3">Login with stolen credentials, drain bank accounts and crypto wallets</div>
+                            <div class="text-xs text-terminal-dim mb-3">{{ t.schemes.ato.desc if t.schemes else 'Login with stolen credentials, drain bank accounts' }}</div>
                             <div class="text-xs space-y-1">
-                                <div><span class="text-terminal-warning">Risk: Medium</span> | <span class="text-terminal-text">$$$ High Payout</span></div>
-                                <div class="text-terminal-accent">Requires: Stealer Logs, RDP Access</div>
+                                <div><span class="text-terminal-warning">{{ t.schemes.risk if t.schemes else 'Risk' }}: {{ t.schemes.risk_medium if t.schemes else 'Medium' }}</span> | <span class="text-terminal-text">{{ t.schemes.payout_high if t.schemes else '$$$ High' }}</span></div>
+                                <div class="text-terminal-accent">{{ t.schemes.requires if t.schemes else 'Requires' }}: {{ t.schemes.ato.requires if t.schemes else 'Stealer Logs, RDP Access' }}</div>
                             </div>
                         </button>
                         <button 
@@ -179,13 +179,13 @@
                             data-scheme="carding"
                         >
                             <div class="flex justify-between items-start mb-2">
-                                <span class="font-bold text-terminal-danger">💳 Carding</span>
+                                <span class="font-bold text-terminal-danger">💳 {{ t.schemes.carding.name if t.schemes else 'Carding' }}</span>
                                 <span class="text-xs px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded">L1</span>
                             </div>
-                            <div class="text-xs text-terminal-dim mb-3">Use stolen cards to buy gift cards, electronics, and resell for cash</div>
+                            <div class="text-xs text-terminal-dim mb-3">{{ t.schemes.carding.desc if t.schemes else 'Use stolen cards to buy gift cards' }}</div>
                             <div class="text-xs space-y-1">
-                                <div><span class="text-terminal-danger">Risk: High</span> | <span class="text-terminal-text">$$ Medium Payout</span></div>
-                                <div class="text-terminal-accent">Requires: CC/CVV, Fullz</div>
+                                <div><span class="text-terminal-danger">{{ t.schemes.risk if t.schemes else 'Risk' }}: {{ t.schemes.risk_high if t.schemes else 'High' }}</span> | <span class="text-terminal-text">{{ t.schemes.payout_medium if t.schemes else '$$ Medium' }}</span></div>
+                                <div class="text-terminal-accent">{{ t.schemes.requires if t.schemes else 'Requires' }}: {{ t.schemes.carding.requires if t.schemes else 'CC/CVV, Fullz' }}</div>
                             </div>
                         </button>
                         <button 
@@ -194,13 +194,13 @@
                             data-scheme="refund"
                         >
                             <div class="flex justify-between items-start mb-2">
-                                <span class="font-bold text-terminal-accent">📦 Refund Fraud</span>
+                                <span class="font-bold text-terminal-accent">📦 {{ t.schemes.refund.name if t.schemes else 'Refund Fraud' }}</span>
                                 <span class="text-xs px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded">L1</span>
                             </div>
-                            <div class="text-xs text-terminal-dim mb-3">Claim FTID, empty box, or DNA to keep items and get refunds</div>
+                            <div class="text-xs text-terminal-dim mb-3">{{ t.schemes.refund.desc if t.schemes else 'Claim FTID, empty box, or DNA' }}</div>
                             <div class="text-xs space-y-1">
-                                <div><span class="text-terminal-accent">Risk: Low</span> | <span class="text-terminal-text">$$ Medium Payout</span></div>
-                                <div class="text-terminal-accent">Requires: Method Guide</div>
+                                <div><span class="text-terminal-accent">{{ t.schemes.risk if t.schemes else 'Risk' }}: {{ t.schemes.risk_low if t.schemes else 'Low' }}</span> | <span class="text-terminal-text">{{ t.schemes.payout_medium if t.schemes else '$$ Medium' }}</span></div>
+                                <div class="text-terminal-accent">{{ t.schemes.requires if t.schemes else 'Requires' }}: {{ t.schemes.refund.requires if t.schemes else 'Method Guide' }}</div>
                             </div>
                         </button>
                         <button 
@@ -209,13 +209,13 @@
                             data-scheme="triangulation"
                         >
                             <div class="flex justify-between items-start mb-2">
-                                <span class="font-bold text-terminal-text">🔺 Triangulation</span>
+                                <span class="font-bold text-terminal-text">🔺 {{ t.schemes.triangulation.name if t.schemes else 'Triangulation' }}</span>
                                 <span class="text-xs px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded">L1</span>
                             </div>
-                            <div class="text-xs text-terminal-dim mb-3">Set up fake store, take orders, fulfill with stolen cards</div>
+                            <div class="text-xs text-terminal-dim mb-3">{{ t.schemes.triangulation.desc if t.schemes else 'Set up fake store, take orders' }}</div>
                             <div class="text-xs space-y-1">
-                                <div><span class="text-terminal-warning">Risk: Medium</span> | <span class="text-terminal-text">$ Low Payout</span></div>
-                                <div class="text-terminal-accent">Requires: CC/CVV, Method Guide</div>
+                                <div><span class="text-terminal-warning">{{ t.schemes.risk if t.schemes else 'Risk' }}: {{ t.schemes.risk_medium if t.schemes else 'Medium' }}</span> | <span class="text-terminal-text">{{ t.schemes.payout_low if t.schemes else '$ Low' }}</span></div>
+                                <div class="text-terminal-accent">{{ t.schemes.requires if t.schemes else 'Requires' }}: {{ t.schemes.triangulation.requires if t.schemes else 'CC/CVV, Method Guide' }}</div>
                             </div>
                         </button>
                         <button 
@@ -224,13 +224,13 @@
                             data-scheme="promo"
                         >
                             <div class="flex justify-between items-start mb-2">
-                                <span class="font-bold text-green-400">🎁 Promo Abuse</span>
+                                <span class="font-bold text-green-400">🎁 {{ t.schemes.promo.name if t.schemes else 'Promo Abuse' }}</span>
                                 <span class="text-xs px-1.5 py-0.5 bg-terminal-warning/20 text-terminal-warning rounded">L2</span>
                             </div>
-                            <div class="text-xs text-terminal-dim mb-3">Farm sign-up bonuses with multiple fake accounts</div>
+                            <div class="text-xs text-terminal-dim mb-3">{{ t.schemes.promo.desc if t.schemes else 'Farm sign-up bonuses' }}</div>
                             <div class="text-xs space-y-1">
-                                <div><span class="text-green-400">Risk: Very Low</span> | <span class="text-terminal-text">$ Low Payout</span></div>
-                                <div class="text-terminal-accent">Requires: OTP Bot</div>
+                                <div><span class="text-green-400">{{ t.schemes.risk if t.schemes else 'Risk' }}: {{ t.schemes.risk_very_low if t.schemes else 'Very Low' }}</span> | <span class="text-terminal-text">{{ t.schemes.payout_low if t.schemes else '$ Low' }}</span></div>
+                                <div class="text-terminal-accent">{{ t.schemes.requires if t.schemes else 'Requires' }}: {{ t.schemes.promo.requires if t.schemes else 'OTP Bot' }}</div>
                             </div>
                         </button>
                         <button 
@@ -239,13 +239,13 @@
                             data-scheme="synthetic"
                         >
                             <div class="flex justify-between items-start mb-2">
-                                <span class="font-bold text-purple-400">🧬 Synthetic Identity</span>
+                                <span class="font-bold text-purple-400">🧬 {{ t.schemes.synthetic.name if t.schemes else 'Synthetic Identity' }}</span>
                                 <span class="text-xs px-1.5 py-0.5 bg-terminal-danger/20 text-terminal-danger rounded">L3</span>
                             </div>
-                            <div class="text-xs text-terminal-dim mb-3">Build fake identity, open credit lines, max out and disappear</div>
+                            <div class="text-xs text-terminal-dim mb-3">{{ t.schemes.synthetic.desc if t.schemes else 'Build fake identity, open credit lines' }}</div>
                             <div class="text-xs space-y-1">
-                                <div><span class="text-purple-400">Risk: Very Low</span> | <span class="text-terminal-text">$$$ High Payout</span></div>
-                                <div class="text-terminal-accent">Requires: KYC Pack, Fullz</div>
+                                <div><span class="text-purple-400">{{ t.schemes.risk if t.schemes else 'Risk' }}: {{ t.schemes.risk_very_low if t.schemes else 'Very Low' }}</span> | <span class="text-terminal-text">{{ t.schemes.payout_high if t.schemes else '$$$ High' }}</span></div>
+                                <div class="text-terminal-accent">{{ t.schemes.requires if t.schemes else 'Requires' }}: {{ t.schemes.synthetic.requires if t.schemes else 'KYC Pack, Fullz' }}</div>
                             </div>
                         </button>
                     </div>
@@ -253,15 +253,14 @@
                     <div id="selected-scheme-display" class="mt-4 p-3 bg-terminal-dim/20 rounded hidden">
                         <div class="flex justify-between items-center">
                             <div>
-                                <span class="text-terminal-dim">Selected Scheme:</span>
-                                <span id="scheme-name" class="font-bold ml-2">None</span>
+                                <span id="scheme-name" class="font-bold ml-2"></span>
                             </div>
                             <button 
                                 id="confirm-scheme-btn"
                                 onclick="ReconPhase.confirmScheme()"
                                 class="px-4 py-2 bg-terminal-accent/10 border border-terminal-accent text-terminal-accent rounded hover:bg-terminal-accent hover:text-black transition-all"
                             >
-                                Confirm & Continue →
+                                {{ t.buttons.confirm if t.buttons else 'Confirm' }} →
                             </button>
                         </div>
                     </div>
@@ -313,15 +312,15 @@
                     <!-- Educational Info -->
                     <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
                         <p class="text-terminal-dim text-xs leading-relaxed">
-                            <strong>Dark Web only accepts cryptocurrency!</strong> Exchange your dollars first.
-                            <br>• <span class="text-terminal-warning">Bitcoin (BTC)</span>: Fast but leaves a trail (+15% heat)
-                            <br>• <span class="text-terminal-text">Monero (XMR)</span>: Private but 10% exchange fee
+                            <strong>{{ t.recon.crypto.crypto_only if t.recon else 'Dark Web only accepts cryptocurrency! Exchange your dollars first.' }}</strong>
+                            <br>• <span class="text-terminal-warning">{{ t.recon.crypto.btc if t.recon else 'Bitcoin (BTC)' }}</span>: {{ t.recon.crypto.btc_desc if t.recon else '+15% Heat' }}
+                            <br>• <span class="text-terminal-text">{{ t.recon.crypto.xmr if t.recon else 'Monero (XMR)' }}</span>: {{ t.recon.crypto.xmr_desc if t.recon else '10% fee, 0 Heat' }}
                         </p>
                     </div>
                     
                     <!-- Amount Input -->
                     <div class="flex items-center gap-4 mb-4">
-                        <span class="text-terminal-dim">Amount:</span>
+                        <span class="text-terminal-dim">{{ t.laundering.checkout.amount if t.laundering else 'Amount' }}:</span>
                         <input 
                             type="number" 
                             id="exchange-amount" 
@@ -330,7 +329,7 @@
                             max="500"
                             class="w-32 px-3 py-2 bg-black border border-terminal-dim/50 rounded text-terminal-text"
                         >
-                        <span class="text-terminal-dim">dollars</span>
+                        <span class="text-terminal-dim">$</span>
                     </div>
                     
                     <!-- Exchange Buttons -->
@@ -339,21 +338,21 @@
                             onclick="ReconPhase.exchangeCrypto('btc')"
                             class="p-4 border-2 border-terminal-warning rounded hover:bg-terminal-warning/20 transition-all text-{{ 'right' if is_rtl else 'left' }}"
                         >
-                            <div class="font-bold text-terminal-warning">Exchange → Bitcoin (BTC)</div>
-                            <div class="text-xs text-terminal-dim mt-1">Traceable on blockchain - +15% Heat</div>
+                            <div class="font-bold text-terminal-warning">{{ t.recon.crypto.exchange if t.recon else 'Exchange' }} → {{ t.recon.crypto.btc if t.recon else 'Bitcoin (BTC)' }}</div>
+                            <div class="text-xs text-terminal-dim mt-1">{{ t.recon.crypto.btc_desc if t.recon else 'Traceable - +15% Heat' }}</div>
                         </button>
                         <button 
                             onclick="ReconPhase.exchangeCrypto('xmr')"
                             class="p-4 border-2 border-terminal-text rounded hover:bg-terminal-text/20 transition-all text-{{ 'right' if is_rtl else 'left' }}"
                         >
-                            <div class="font-bold text-terminal-text">Exchange → Monero (XMR)</div>
-                            <div class="text-xs text-terminal-dim mt-1">Privacy coin - 10% fee, 0 Heat</div>
+                            <div class="font-bold text-terminal-text">{{ t.recon.crypto.exchange if t.recon else 'Exchange' }} → {{ t.recon.crypto.xmr if t.recon else 'Monero (XMR)' }}</div>
+                            <div class="text-xs text-terminal-dim mt-1">{{ t.recon.crypto.xmr_desc if t.recon else '10% fee, 0 Heat' }}</div>
                         </button>
                     </div>
                     
                     <!-- Current crypto balance -->
                     <div id="crypto-balance-section" class="mt-4 p-3 bg-terminal-dim/20 rounded hidden">
-                        <span class="text-terminal-dim">Your Crypto Balance:</span>
+                        <span class="text-terminal-dim">{{ t.recon.crypto.your_balance if t.recon else 'Your Crypto Balance' }}:</span>
                         <span id="crypto-balance-display" class="font-bold text-terminal-warning ml-2">0 BTC</span>
                     </div>
                 </div>
@@ -386,10 +385,10 @@
         <!-- Inventory Sidebar (always visible) -->
         <div class="w-48 border border-terminal-dim/30 rounded-lg overflow-hidden">
             <div class="bg-terminal-dim/10 px-3 py-2 border-b border-terminal-dim/30">
-                <h3 class="font-bold text-sm">📦 Inventory</h3>
+                <h3 class="font-bold text-sm">📦 {{ t.recon.marketplace.inventory if t.recon else 'Inventory' }}</h3>
             </div>
             <div id="inventory-sidebar" class="p-3 max-h-64 overflow-y-auto">
-                <div class="text-xs text-terminal-dim italic">Empty</div>
+                <div class="text-xs text-terminal-dim italic">{{ t.recon.marketplace.empty if t.recon else 'Empty' }}</div>
             </div>
         </div>
     </div>
@@ -419,7 +418,7 @@
                     
                     <!-- Right: Rate Limiter (Leaky Bucket) -->
                     <div id="velocity-section" class="border border-terminal-dim/30 rounded p-4">
-                        <h3 class="font-bold mb-4 text-center">🪣 Rate Limiter</h3>
+                        <h3 class="font-bold mb-4 text-center">🪣 {{ t.rate_limiter.title if t.rate_limiter else 'Rate Limiter' }}</h3>
                         <div id="leaky-bucket-viz">
                             <!-- Rendered by JS -->
                         </div>
@@ -554,8 +553,7 @@
                     <!-- Educational Info -->
                     <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
                         <p class="text-terminal-dim text-xs leading-relaxed">
-                            Residential proxies are IP addresses from real homes - expensive but hard to detect.
-                            Datacenter proxies are cheap but often flagged by fraud systems.
+                            {{ t.evasion.proxy.explanation if t.evasion else 'Residential proxies are IP addresses from real homes - expensive but hard to detect. Datacenter proxies are cheap but often flagged by fraud systems.' }}
                         </p>
                     </div>
                     
@@ -564,8 +562,8 @@
                     </div>
                     
                     <div id="proxy-status" class="mt-4 p-3 bg-terminal-dim/20 rounded hidden">
-                        <span class="text-terminal-dim">Proxy Status:</span>
-                        <span id="proxy-type-display" class="font-bold ml-2">Not configured</span>
+                        <span class="text-terminal-dim">{{ t.common.proxy_status if t.common else 'Proxy Status' }}:</span>
+                        <span id="proxy-type-display" class="font-bold ml-2"></span>
                     </div>
                 </div>
                 
@@ -655,15 +653,183 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/js/heat-meter.js?v=11"></script>
-<script src="/static/js/tor-circuit.js?v=11"></script>
-<script src="/static/js/leaky-bucket.js?v=11"></script>
-<script src="/static/js/biometrics.js?v=12"></script>
-<script src="/static/js/tumbler.js?v=11"></script>
+<script src="/static/js/heat-meter.js?v={{ settings.script_version }}"></script>
+<script src="/static/js/tor-circuit.js?v={{ settings.script_version }}"></script>
+<script src="/static/js/leaky-bucket.js?v={{ settings.script_version }}"></script>
+<script src="/static/js/biometrics.js?v={{ settings.script_version }}"></script>
+<script src="/static/js/tumbler.js?v={{ settings.script_version }}"></script>
 
 <script>
 // Initialize translations for JavaScript
 window.TRANSLATIONS = {{ t | tojson | safe }};
 window.IS_RTL = {{ 'true' if is_rtl else 'false' }};
+
+// Admin Mode
+const AdminMode = {
+    enabled: false,
+    
+    init() {
+        // Enable via URL param ?admin=1 or keyboard shortcut Ctrl+Shift+A
+        if (new URLSearchParams(window.location.search).get('admin') === '1') {
+            this.enable();
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+                this.toggle();
+            }
+        });
+    },
+    
+    toggle() {
+        this.enabled ? this.disable() : this.enable();
+    },
+    
+    enable() {
+        this.enabled = true;
+        this.render();
+        console.log('🔧 Admin Mode ENABLED');
+    },
+    
+    disable() {
+        this.enabled = false;
+        document.getElementById('admin-panel')?.remove();
+        console.log('🔧 Admin Mode DISABLED');
+    },
+    
+    render() {
+        // Remove existing panel
+        document.getElementById('admin-panel')?.remove();
+        
+        const panel = document.createElement('div');
+        panel.id = 'admin-panel';
+        panel.className = 'fixed bottom-4 right-4 bg-black/95 border-2 border-yellow-500 rounded-lg p-4 z-50 text-xs max-w-xs';
+        panel.innerHTML = `
+            <div class="flex justify-between items-center mb-3">
+                <span class="font-bold text-yellow-500">🔧 ADMIN MODE</span>
+                <button onclick="AdminMode.disable()" class="text-gray-400 hover:text-white">✕</button>
+            </div>
+            
+            <div class="space-y-2">
+                <div class="text-gray-400 mb-1">Jump to Phase:</div>
+                <div class="grid grid-cols-2 gap-1">
+                    <button onclick="AdminMode.goPhase('reconnaissance')" class="bg-gray-800 hover:bg-gray-700 px-2 py-1 rounded">1. Recon</button>
+                    <button onclick="AdminMode.goPhase('testing')" class="bg-gray-800 hover:bg-gray-700 px-2 py-1 rounded">2. Testing</button>
+                    <button onclick="AdminMode.goPhase('evasion')" class="bg-gray-800 hover:bg-gray-700 px-2 py-1 rounded">3. Evasion</button>
+                    <button onclick="AdminMode.goPhase('laundering')" class="bg-gray-800 hover:bg-gray-700 px-2 py-1 rounded">4. Cash Out</button>
+                </div>
+                
+                <div class="border-t border-gray-700 pt-2 mt-2">
+                    <div class="text-gray-400 mb-1">Quick Setup:</div>
+                    <div class="grid grid-cols-2 gap-1">
+                        <button onclick="AdminMode.setupPhase1()" class="bg-blue-900 hover:bg-blue-800 px-2 py-1 rounded">Setup P1</button>
+                        <button onclick="AdminMode.setupPhase2()" class="bg-blue-900 hover:bg-blue-800 px-2 py-1 rounded">Setup P2</button>
+                        <button onclick="AdminMode.setupPhase3()" class="bg-blue-900 hover:bg-blue-800 px-2 py-1 rounded">Setup P3</button>
+                        <button onclick="AdminMode.setupPhase4()" class="bg-blue-900 hover:bg-blue-800 px-2 py-1 rounded">Setup P4</button>
+                    </div>
+                </div>
+                
+                <div class="border-t border-gray-700 pt-2 mt-2">
+                    <div class="text-gray-400 mb-1">Modify State:</div>
+                    <div class="grid grid-cols-3 gap-1">
+                        <button onclick="AdminMode.addMoney()" class="bg-green-900 hover:bg-green-800 px-2 py-1 rounded">+$500</button>
+                        <button onclick="AdminMode.addCrypto()" class="bg-green-900 hover:bg-green-800 px-2 py-1 rounded">+100 BTC</button>
+                        <button onclick="AdminMode.resetHeat()" class="bg-green-900 hover:bg-green-800 px-2 py-1 rounded">Heat=0</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1 mt-1">
+                        <button onclick="AdminMode.setLevel('intermediate')" class="bg-purple-900 hover:bg-purple-800 px-2 py-1 rounded">Level L2</button>
+                        <button onclick="AdminMode.setLevel('apt')" class="bg-purple-900 hover:bg-purple-800 px-2 py-1 rounded">Level L3</button>
+                    </div>
+                </div>
+                
+                <div class="border-t border-gray-700 pt-2 mt-2">
+                    <button onclick="AdminMode.fullReset()" class="w-full bg-red-900 hover:bg-red-800 px-2 py-1 rounded">🗑️ Full Reset</button>
+                </div>
+            </div>
+            
+            <div class="text-gray-500 mt-2 text-center">Ctrl+Shift+A to toggle</div>
+        `;
+        document.body.appendChild(panel);
+    },
+    
+    goPhase(phase) {
+        GameEngine.showPhase(phase);
+    },
+    
+    // Setup functions pre-fill state for each phase
+    setupPhase1() {
+        // Ready for Phase 1 - just show it
+        GameState.set('phase', 'reconnaissance');
+        GameEngine.showPhase('reconnaissance');
+    },
+    
+    setupPhase2() {
+        // Setup: scheme selected, tor connected, has items
+        GameState.state.selectedScheme = 'carding';
+        GameState.state.hasTorConnection = true;
+        GameState.state.hasPgpKey = true;
+        GameState.state.cryptoBalance = 50;
+        GameState.state.cryptoType = 'btc';
+        GameState.state.inventory = [{ id: 'cc_cvv', cost: 30, heat: 25 }];
+        GameState.state.fraudMethod = 'carding';
+        GameState.save();
+        GameState.updateUI();
+        GameEngine.showPhase('testing');
+    },
+    
+    setupPhase3() {
+        // Setup: passed testing
+        this.setupPhase2();
+        GameState.state.cardTestPassed = true;
+        GameState.save();
+        GameState.updateUI();
+        GameEngine.showPhase('evasion');
+    },
+    
+    setupPhase4() {
+        // Setup: passed evasion
+        this.setupPhase3();
+        GameState.state.proxyType = 'residential';
+        GameState.state.fingerprintStrategy = 'common';
+        GameState.save();
+        GameState.updateUI();
+        GameEngine.showPhase('laundering');
+    },
+    
+    addMoney() {
+        GameState.state.dollars = (GameState.state.dollars || 0) + 500;
+        GameState.save();
+        GameState.updateUI();
+    },
+    
+    addCrypto() {
+        GameState.state.cryptoBalance = (GameState.state.cryptoBalance || 0) + 100;
+        GameState.state.cryptoType = 'btc';
+        GameState.save();
+        GameState.updateUI();
+    },
+    
+    resetHeat() {
+        GameState.state.heat = 0;
+        GameState.save();
+        GameState.updateUI();
+    },
+    
+    setLevel(level) {
+        GameState.state.level = level;
+        GameState.save();
+        GameState.updateUI();
+    },
+    
+    fullReset() {
+        if (confirm('Reset ALL game data?')) {
+            localStorage.removeItem(GameState.STORAGE_KEY);
+            location.reload();
+        }
+    }
+};
+
+// Initialize admin mode on page load
+document.addEventListener('DOMContentLoaded', () => AdminMode.init());
 </script>
 {% endblock %}
