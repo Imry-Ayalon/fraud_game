@@ -142,8 +142,133 @@
                 <div id="recon-message" class="hidden mx-4 mt-4"></div>
                 
                 <div class="p-4 space-y-6">
-                <!-- Tor Connection -->
-                <div id="tor-section" class="border border-terminal-dim/30 rounded p-4">
+                
+                <!-- Step 1: Method Selection (FIRST - before everything else) -->
+                <div id="method-selection-section" class="border border-terminal-dim/30 rounded p-4">
+                    <h3 class="font-bold mb-4 flex items-center gap-2">
+                        <span class="text-terminal-accent">🎯</span>
+                        Choose Your Scheme
+                    </h3>
+                    
+                    <!-- Educational Info -->
+                    <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
+                        <p class="text-terminal-dim text-xs leading-relaxed">
+                            <strong>Choose wisely - this decision is permanent!</strong> Each method has different risk levels, payouts, and required tools. Your choice determines what items you'll need to buy on the Dark Web.
+                        </p>
+                    </div>
+                    
+                    <div id="scheme-options" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <button 
+                            onclick="ReconPhase.selectScheme('ato')"
+                            class="scheme-card p-4 border-2 border-terminal-dim rounded hover:border-terminal-warning transition-all text-left relative"
+                            data-scheme="ato"
+                        >
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="font-bold text-terminal-warning">🔓 Account Takeover</span>
+                                <span class="text-xs px-1.5 py-0.5 bg-terminal-warning/20 text-terminal-warning rounded">L2</span>
+                            </div>
+                            <div class="text-xs text-terminal-dim mb-3">Login with stolen credentials, drain bank accounts and crypto wallets</div>
+                            <div class="text-xs space-y-1">
+                                <div><span class="text-terminal-warning">Risk: Medium</span> | <span class="text-terminal-text">$$$ High Payout</span></div>
+                                <div class="text-terminal-accent">Requires: Stealer Logs, RDP Access</div>
+                            </div>
+                        </button>
+                        <button 
+                            onclick="ReconPhase.selectScheme('carding')"
+                            class="scheme-card p-4 border-2 border-terminal-dim rounded hover:border-terminal-danger transition-all text-left relative"
+                            data-scheme="carding"
+                        >
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="font-bold text-terminal-danger">💳 Carding</span>
+                                <span class="text-xs px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded">L1</span>
+                            </div>
+                            <div class="text-xs text-terminal-dim mb-3">Use stolen cards to buy gift cards, electronics, and resell for cash</div>
+                            <div class="text-xs space-y-1">
+                                <div><span class="text-terminal-danger">Risk: High</span> | <span class="text-terminal-text">$$ Medium Payout</span></div>
+                                <div class="text-terminal-accent">Requires: CC/CVV, Fullz</div>
+                            </div>
+                        </button>
+                        <button 
+                            onclick="ReconPhase.selectScheme('refund')"
+                            class="scheme-card p-4 border-2 border-terminal-dim rounded hover:border-terminal-accent transition-all text-left relative"
+                            data-scheme="refund"
+                        >
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="font-bold text-terminal-accent">📦 Refund Fraud</span>
+                                <span class="text-xs px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded">L1</span>
+                            </div>
+                            <div class="text-xs text-terminal-dim mb-3">Claim FTID, empty box, or DNA to keep items and get refunds</div>
+                            <div class="text-xs space-y-1">
+                                <div><span class="text-terminal-accent">Risk: Low</span> | <span class="text-terminal-text">$$ Medium Payout</span></div>
+                                <div class="text-terminal-accent">Requires: Method Guide</div>
+                            </div>
+                        </button>
+                        <button 
+                            onclick="ReconPhase.selectScheme('triangulation')"
+                            class="scheme-card p-4 border-2 border-terminal-dim rounded hover:border-terminal-text transition-all text-left relative"
+                            data-scheme="triangulation"
+                        >
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="font-bold text-terminal-text">🔺 Triangulation</span>
+                                <span class="text-xs px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded">L1</span>
+                            </div>
+                            <div class="text-xs text-terminal-dim mb-3">Set up fake store, take orders, fulfill with stolen cards</div>
+                            <div class="text-xs space-y-1">
+                                <div><span class="text-terminal-warning">Risk: Medium</span> | <span class="text-terminal-text">$ Low Payout</span></div>
+                                <div class="text-terminal-accent">Requires: CC/CVV, Method Guide</div>
+                            </div>
+                        </button>
+                        <button 
+                            onclick="ReconPhase.selectScheme('promo')"
+                            class="scheme-card p-4 border-2 border-terminal-dim rounded hover:border-green-400 transition-all text-left relative"
+                            data-scheme="promo"
+                        >
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="font-bold text-green-400">🎁 Promo Abuse</span>
+                                <span class="text-xs px-1.5 py-0.5 bg-terminal-warning/20 text-terminal-warning rounded">L2</span>
+                            </div>
+                            <div class="text-xs text-terminal-dim mb-3">Farm sign-up bonuses with multiple fake accounts</div>
+                            <div class="text-xs space-y-1">
+                                <div><span class="text-green-400">Risk: Very Low</span> | <span class="text-terminal-text">$ Low Payout</span></div>
+                                <div class="text-terminal-accent">Requires: OTP Bot</div>
+                            </div>
+                        </button>
+                        <button 
+                            onclick="ReconPhase.selectScheme('synthetic')"
+                            class="scheme-card p-4 border-2 border-terminal-dim rounded hover:border-purple-400 transition-all text-left relative"
+                            data-scheme="synthetic"
+                        >
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="font-bold text-purple-400">🧬 Synthetic Identity</span>
+                                <span class="text-xs px-1.5 py-0.5 bg-terminal-danger/20 text-terminal-danger rounded">L3</span>
+                            </div>
+                            <div class="text-xs text-terminal-dim mb-3">Build fake identity, open credit lines, max out and disappear</div>
+                            <div class="text-xs space-y-1">
+                                <div><span class="text-purple-400">Risk: Very Low</span> | <span class="text-terminal-text">$$$ High Payout</span></div>
+                                <div class="text-terminal-accent">Requires: KYC Pack, Fullz</div>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <div id="selected-scheme-display" class="mt-4 p-3 bg-terminal-dim/20 rounded hidden">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-terminal-dim">Selected Scheme:</span>
+                                <span id="scheme-name" class="font-bold ml-2">None</span>
+                            </div>
+                            <button 
+                                id="confirm-scheme-btn"
+                                onclick="ReconPhase.confirmScheme()"
+                                class="px-4 py-2 bg-terminal-accent/10 border border-terminal-accent text-terminal-accent rounded hover:bg-terminal-accent hover:text-black transition-all"
+                            >
+                                Confirm & Continue →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tor Connection (hidden until scheme selected) -->
+                <div id="tor-section" class="border border-terminal-dim/30 rounded p-4 hidden">
                     <h3 class="font-bold mb-4 flex items-center gap-2">
                         <span class="text-terminal-accent">🧅</span>
                         {{ t.recon.tor.title if t.recon else 'Tor Connection' }}
@@ -283,31 +408,33 @@
             </div>
             
             <div class="p-4 space-y-6">
-                <!-- Velocity Check (Leaky Bucket) -->
-                <div id="velocity-section" class="border border-terminal-dim/30 rounded p-4">
-                    <h3 class="font-bold mb-4">{{ t.testing.velocity.title if t.testing else 'Velocity Check' }}</h3>
-                    <div id="leaky-bucket-viz" class="relative">
-                        <!-- Leaky bucket visualization -->
+                <!-- Two columns: Card Testing + Rate Limiter -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Left: Card Testing -->
+                    <div id="card-test-section" class="border border-terminal-dim/30 rounded p-4">
+                        <div id="card-test-ui">
+                            <!-- Rendered by JS -->
+                        </div>
                     </div>
-                </div>
-                
-                <!-- Card Testing -->
-                <div id="card-test-section" class="border border-terminal-dim/30 rounded p-4">
-                    <h3 class="font-bold mb-4">{{ t.testing.cards.title if t.testing else 'Card Testing' }}</h3>
-                    <div id="card-test-ui">
-                        <!-- Card testing UI -->
+                    
+                    <!-- Right: Rate Limiter (Leaky Bucket) -->
+                    <div id="velocity-section" class="border border-terminal-dim/30 rounded p-4">
+                        <h3 class="font-bold mb-4 text-center">🪣 Rate Limiter</h3>
+                        <div id="leaky-bucket-viz">
+                            <!-- Rendered by JS -->
+                        </div>
                     </div>
                 </div>
                 
                 <!-- Advance button -->
-                <div class="flex justify-end pt-4 border-t border-terminal-dim/30">
+                <div class="flex justify-center pt-4 border-t border-terminal-dim/30">
                     <button 
                         id="testing-advance-btn"
                         onclick="GameEngine.advancePhase()"
-                        class="px-6 py-2 bg-terminal-text/10 border border-terminal-text text-terminal-text rounded hover:bg-terminal-text hover:text-black transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="px-8 py-3 bg-terminal-text/10 border-2 border-terminal-text text-terminal-text font-bold rounded hover:bg-terminal-text hover:text-black transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                         disabled
                     >
-                        {{ t.buttons.next if t.buttons else 'Next Phase' }} →
+                        Need 1 Approved Card
                     </button>
                 </div>
             </div>
@@ -528,11 +655,11 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/js/heat-meter.js?v=5"></script>
-<script src="/static/js/tor-circuit.js?v=5"></script>
-<script src="/static/js/leaky-bucket.js?v=5"></script>
-<script src="/static/js/biometrics.js?v=5"></script>
-<script src="/static/js/tumbler.js?v=5"></script>
+<script src="/static/js/heat-meter.js?v=11"></script>
+<script src="/static/js/tor-circuit.js?v=11"></script>
+<script src="/static/js/leaky-bucket.js?v=11"></script>
+<script src="/static/js/biometrics.js?v=12"></script>
+<script src="/static/js/tumbler.js?v=11"></script>
 
 <script>
 // Initialize translations for JavaScript

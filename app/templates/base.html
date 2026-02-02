@@ -152,6 +152,11 @@
                         <span id="level-display" class="font-bold text-terminal-accent">L1</span>
                     </div>
                     
+                    <!-- Scheme (hidden until selected) -->
+                    <div class="text-sm hidden" id="scheme-container">
+                        <span id="scheme-display" class="font-bold">-</span>
+                    </div>
+                    
                     <!-- Separator -->
                     <div class="text-terminal-dim/30">|</div>
                     
@@ -219,9 +224,9 @@
     </div>
     
     <!-- Theme Manager -->
-    <script src="/static/js/theme-manager.js?v=5"></script>
+    <script src="/static/js/theme-manager.js?v=11"></script>
     <!-- Game state (stored in localStorage) -->
-    <script src="/static/js/game.js?v=5"></script>
+    <script src="/static/js/game.js?v=11"></script>
     <script>
         // Language toggle
         function toggleLanguage() {

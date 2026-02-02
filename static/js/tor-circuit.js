@@ -172,13 +172,180 @@ const TorCircuit = {
 
 // Reconnaissance Phase Controller
 const ReconPhase = {
-    init() {
-        TorCircuit.render('tor-circuit');
-        
-        // Check if already connected
-        if (GameState.get('hasTorConnection')) {
-            this.showAfterTor();
+    // Define which items each scheme needs + minimum level required
+    schemeItems: {
+        ato: {
+            name: '🔓 Account Takeover',
+            color: 'terminal-warning',
+            required: ['stealer_logs'],
+            recommended: ['rdp_access', 'otp_bot'],
+            description: 'Drain bank accounts using stolen credentials',
+            minLevel: 'intermediate' // Stealer logs require L2
+        },
+        carding: {
+            name: '💳 Carding',
+            color: 'terminal-danger',
+            required: [], // Either cc_cvv OR fullz_packet works (handled in checkCanAdvance)
+            requiredOneOf: ['cc_cvv', 'fullz_packet'], // Need at least one of these
+            recommended: [],
+            description: 'Buy gift cards with stolen credit cards',
+            minLevel: 'script_kiddie' // CC/CVV available at L1
+        },
+        refund: {
+            name: '📦 Refund Fraud',
+            color: 'terminal-accent',
+            required: ['method_pdf'],
+            recommended: [],
+            description: 'FTID/DNA refund scams',
+            minLevel: 'script_kiddie' // Method PDF available at L1
+        },
+        triangulation: {
+            name: '🔺 Triangulation',
+            color: 'terminal-text',
+            required: ['cc_cvv', 'method_pdf'],
+            recommended: [],
+            description: 'Fake store middleman scheme',
+            minLevel: 'script_kiddie' // All items available at L1
+        },
+        promo: {
+            name: '🎁 Promo Abuse',
+            color: 'green-400',
+            required: ['otp_bot'],
+            recommended: [],
+            description: 'Farm sign-up bonuses',
+            minLevel: 'intermediate' // OTP Bot requires L2
+        },
+        synthetic: {
+            name: '🧬 Synthetic Identity',
+            color: 'purple-400',
+            required: ['kyc_pack', 'fullz_packet'],
+            recommended: [],
+            description: 'Build fake identity for credit fraud',
+            minLevel: 'apt' // KYC Pack requires L3
         }
+    },
+    
+    levelOrder: ['script_kiddie', 'intermediate', 'apt'],
+    
+    selectedScheme: null,
+    
+    init() {
+        // Check if scheme already selected
+        const savedScheme = GameState.get('selectedScheme');
+        if (savedScheme) {
+            this.selectedScheme = savedScheme;
+            // Hide scheme selection, show rest
+            document.getElementById('method-selection-section')?.classList.add('hidden');
+            document.getElementById('tor-section')?.classList.remove('hidden');
+            TorCircuit.render('tor-circuit');
+            
+            // Check if already connected
+            if (GameState.get('hasTorConnection')) {
+                this.showAfterTor();
+            }
+        } else {
+            // Show scheme selection
+            document.getElementById('method-selection-section')?.classList.remove('hidden');
+            document.getElementById('tor-section')?.classList.add('hidden');
+            
+            // Lock schemes based on player level
+            this.updateSchemeLocks();
+        }
+    },
+    
+    updateSchemeLocks() {
+        const playerLevel = GameState.get('level') || 'script_kiddie';
+        const playerLevelIdx = this.levelOrder.indexOf(playerLevel);
+        const levelNames = { script_kiddie: 'L1', intermediate: 'L2', apt: 'L3' };
+        
+        Object.entries(this.schemeItems).forEach(([schemeId, scheme]) => {
+            const card = document.querySelector(`[data-scheme="${schemeId}"]`);
+            if (!card) return;
+            
+            const schemeLevelIdx = this.levelOrder.indexOf(scheme.minLevel);
+            const isLocked = schemeLevelIdx > playerLevelIdx;
+            
+            if (isLocked) {
+                // Lock the card
+                card.classList.add('opacity-40', 'cursor-not-allowed');
+                card.setAttribute('data-locked', 'true');
+                
+                // Add lock overlay if not already present
+                if (!card.querySelector('.lock-overlay')) {
+                    const overlay = document.createElement('div');
+                    overlay.className = 'lock-overlay absolute inset-0 bg-black/50 flex items-center justify-center rounded';
+                    overlay.innerHTML = `
+                        <div class="text-center">
+                            <div class="text-2xl mb-1">🔒</div>
+                            <div class="text-xs text-terminal-dim">Requires ${levelNames[scheme.minLevel]}</div>
+                        </div>
+                    `;
+                    card.style.position = 'relative';
+                    card.appendChild(overlay);
+                }
+            } else {
+                // Ensure unlocked
+                card.classList.remove('opacity-40', 'cursor-not-allowed');
+                card.removeAttribute('data-locked');
+                const overlay = card.querySelector('.lock-overlay');
+                if (overlay) overlay.remove();
+            }
+        });
+    },
+    
+    selectScheme(schemeId) {
+        const scheme = this.schemeItems[schemeId];
+        
+        // Check if locked
+        const playerLevel = GameState.get('level') || 'script_kiddie';
+        const playerLevelIdx = this.levelOrder.indexOf(playerLevel);
+        const schemeLevelIdx = this.levelOrder.indexOf(scheme.minLevel);
+        
+        if (schemeLevelIdx > playerLevelIdx) {
+            // Locked - show message
+            const levelNames = { script_kiddie: 'L1', intermediate: 'L2', apt: 'L3' };
+            alert(`This scheme requires ${levelNames[scheme.minLevel]}! Earn more credits to level up.`);
+            return;
+        }
+        
+        this.selectedScheme = schemeId;
+        
+        // Update UI - highlight selected
+        document.querySelectorAll('.scheme-card').forEach(card => {
+            card.classList.remove('border-terminal-warning', 'border-terminal-danger', 
+                'border-terminal-accent', 'border-terminal-text', 'border-green-400', 
+                'border-purple-400', 'bg-terminal-dim/30');
+            if (!card.hasAttribute('data-locked')) {
+                card.classList.add('border-terminal-dim');
+            }
+        });
+        
+        const selectedCard = document.querySelector(`[data-scheme="${schemeId}"]`);
+        if (selectedCard) {
+            selectedCard.classList.remove('border-terminal-dim');
+            selectedCard.classList.add(`border-${scheme.color}`, 'bg-terminal-dim/30');
+        }
+        
+        // Show confirm section
+        const confirmSection = document.getElementById('selected-scheme-display');
+        const schemeName = document.getElementById('scheme-name');
+        if (confirmSection && schemeName) {
+            schemeName.textContent = scheme.name;
+            schemeName.className = `font-bold ml-2 text-${scheme.color}`;
+            confirmSection.classList.remove('hidden');
+        }
+    },
+    
+    confirmScheme() {
+        if (!this.selectedScheme) return;
+        
+        // Save to state (permanent!)
+        GameState.set('selectedScheme', this.selectedScheme);
+        
+        // Hide selection, show Tor
+        document.getElementById('method-selection-section')?.classList.add('hidden');
+        document.getElementById('tor-section')?.classList.remove('hidden');
+        TorCircuit.render('tor-circuit');
     },
     
     async connectTor() {
@@ -363,8 +530,11 @@ const ReconPhase = {
         const cryptoBalance = GameState.get('cryptoBalance') || 0;
         const cryptoType = GameState.get('cryptoType') || 'BTC';
         const t = window.TRANSLATIONS?.items || {};
+        const selectedScheme = GameState.get('selectedScheme');
+        const schemeConfig = this.schemeItems[selectedScheme];
         
-        const items = [
+        // All available items
+        const allItems = [
             { id: 'dump_list', cost: 10, heat: 90, level: 'script_kiddie' },
             { id: 'fullz_packet', cost: 50, heat: 40, level: 'script_kiddie' },
             { id: 'cc_cvv', cost: 30, heat: 25, level: 'script_kiddie' },
@@ -375,23 +545,54 @@ const ReconPhase = {
             { id: 'method_pdf', cost: 40, heat: 0, level: 'script_kiddie' },
         ];
         
+        // Filter items based on selected scheme - show required, requiredOneOf, and recommended
+        const relevantItemIds = schemeConfig 
+            ? [
+                ...schemeConfig.required, 
+                ...(schemeConfig.requiredOneOf || []),
+                ...schemeConfig.recommended
+              ]
+            : allItems.map(i => i.id); // Show all if no scheme selected
+        
+        const items = allItems.filter(item => relevantItemIds.includes(item.id));
+        
         const levelOrder = ['script_kiddie', 'intermediate', 'apt'];
         const playerLevelIdx = levelOrder.indexOf(level);
         
-        // Show crypto balance at top
-        const headerHtml = `
+        // Show scheme info and crypto balance at top
+        const schemeInfo = schemeConfig ? `
+            <div class="col-span-full bg-${schemeConfig.color}/10 border border-${schemeConfig.color}/30 p-3 rounded mb-2">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <span class="font-bold text-${schemeConfig.color}">${schemeConfig.name}</span>
+                        <span class="text-xs text-terminal-dim ml-2">${schemeConfig.description}</span>
+                    </div>
+                    <span class="font-bold text-terminal-accent">${cryptoBalance} ${cryptoType.toUpperCase()}</span>
+                </div>
+                <div class="text-xs text-terminal-dim mt-2">
+                    Required items shown below. Buy what you need to execute your scheme.
+                </div>
+            </div>
+        ` : `
             <div class="col-span-full bg-terminal-dim/20 p-3 rounded mb-2 flex justify-between items-center">
                 <span class="text-sm">Your ${cryptoType.toUpperCase()} Balance:</span>
                 <span class="font-bold text-terminal-accent">${cryptoBalance} ${cryptoType.toUpperCase()}</span>
             </div>
         `;
         
-        container.innerHTML = headerHtml + items.map(item => {
+        container.innerHTML = schemeInfo + items.map(item => {
             const itemLevelIdx = levelOrder.indexOf(item.level);
             const locked = itemLevelIdx > playerLevelIdx;
             const cantAfford = cryptoBalance < item.cost;
             const alreadyOwned = GameState.get('inventory').some(i => i.id === item.id);
             const itemT = t[item.id] || { name: item.id, desc: '' };
+            const isRequired = schemeConfig?.required.includes(item.id);
+            const isRequiredOneOf = schemeConfig?.requiredOneOf?.includes(item.id);
+            const isRecommended = schemeConfig?.recommended.includes(item.id);
+            
+            // Check if any "one of" item is already owned
+            const ownedIds = GameState.get('inventory').map(i => i.id);
+            const hasOneOfAlready = schemeConfig?.requiredOneOf?.some(id => ownedIds.includes(id));
             
             let heatClass = 'low';
             if (item.heat >= 60) heatClass = 'critical';
@@ -400,11 +601,28 @@ const ReconPhase = {
             
             const disabled = locked || cantAfford || alreadyOwned;
             
+            // Badge logic: Required > Pick One (unsatisfied) > Pick One (satisfied) > Recommended
+            let badgeHtml = '';
+            if (isRequired) {
+                badgeHtml = `<span class="text-xs px-2 py-0.5 bg-terminal-danger/20 text-terminal-danger rounded">REQUIRED</span>`;
+            } else if (isRequiredOneOf && !hasOneOfAlready) {
+                badgeHtml = `<span class="text-xs px-2 py-0.5 bg-terminal-warning/20 text-terminal-warning rounded">PICK ONE</span>`;
+            } else if (isRequiredOneOf && hasOneOfAlready) {
+                badgeHtml = `<span class="text-xs px-2 py-0.5 bg-terminal-dim/30 text-terminal-dim rounded">OPTIONAL</span>`;
+            } else if (isRecommended) {
+                badgeHtml = `<span class="text-xs px-2 py-0.5 bg-terminal-accent/20 text-terminal-accent rounded">RECOMMENDED</span>`;
+            }
+            
+            // Highlight items that still need to be purchased
+            const needsHighlight = (isRequired && !alreadyOwned) || (isRequiredOneOf && !hasOneOfAlready && !alreadyOwned);
+            const highlightClass = needsHighlight ? 'border-terminal-warning/50' : '';
+            
             return `
-                <div class="marketplace-item ${disabled ? 'opacity-50 cursor-not-allowed' : ''}" 
+                <div class="marketplace-item ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${highlightClass}" 
                      ${disabled ? '' : `onclick="ReconPhase.purchaseItem('${item.id}', ${item.cost}, ${item.heat})"`}>
                     <div class="flex justify-between items-start mb-2">
                         <span class="font-bold text-sm">${itemT.name}</span>
+                        ${badgeHtml}
                     </div>
                     <p class="text-xs text-terminal-dim mb-3">${itemT.desc}</p>
                     <div class="flex justify-between items-center gap-2">
@@ -466,11 +684,65 @@ const ReconPhase = {
     
     checkCanAdvance() {
         const hasTor = GameState.get('hasTorConnection');
-        const hasItems = GameState.get('inventory').length > 0;
+        const inventory = GameState.get('inventory') || [];
+        const selectedScheme = GameState.get('selectedScheme');
+        const schemeConfig = this.schemeItems[selectedScheme];
+        
+        // Check if all required items are purchased
+        let hasAllRequired = true;
+        let missingItems = [];
+        
+        if (schemeConfig) {
+            const ownedIds = inventory.map(i => i.id);
+            
+            // Check required items (must have ALL)
+            const missingRequired = schemeConfig.required.filter(reqId => !ownedIds.includes(reqId));
+            if (missingRequired.length > 0) {
+                hasAllRequired = false;
+                missingItems = missingRequired;
+            }
+            
+            // Check requiredOneOf (must have AT LEAST ONE)
+            if (schemeConfig.requiredOneOf && schemeConfig.requiredOneOf.length > 0) {
+                const hasOneOf = schemeConfig.requiredOneOf.some(reqId => ownedIds.includes(reqId));
+                if (!hasOneOf) {
+                    hasAllRequired = false;
+                    missingItems = [...missingItems, ...schemeConfig.requiredOneOf];
+                }
+            }
+        } else {
+            // No scheme = just need any item
+            hasAllRequired = inventory.length > 0;
+        }
         
         const btn = document.getElementById('recon-advance-btn');
         if (btn) {
-            btn.disabled = !(hasTor && hasItems);
+            btn.disabled = !(hasTor && hasAllRequired);
+            
+            // Update button text to show what's missing
+            if (!hasAllRequired && schemeConfig) {
+                const t = window.TRANSLATIONS?.items || {};
+                
+                // For "one of" requirements, show "X or Y"
+                if (schemeConfig.requiredOneOf && schemeConfig.requiredOneOf.length > 0) {
+                    const ownedIds = inventory.map(i => i.id);
+                    const hasOneOf = schemeConfig.requiredOneOf.some(reqId => ownedIds.includes(reqId));
+                    if (!hasOneOf) {
+                        const oneOfNames = schemeConfig.requiredOneOf.map(id => t[id]?.name || id).join(' or ');
+                        btn.textContent = `Need: ${oneOfNames}`;
+                    } else {
+                        // Has one of, but missing other required items
+                        const missingNames = missingItems.map(id => t[id]?.name || id).join(', ');
+                        btn.textContent = `Missing: ${missingNames}`;
+                    }
+                } else {
+                    const missingNames = missingItems.map(id => t[id]?.name || id).join(', ');
+                    btn.textContent = `Missing: ${missingNames}`;
+                }
+            } else {
+                btn.textContent = window.TRANSLATIONS?.buttons?.next || 'Next Phase';
+                btn.textContent += ' →';
+            }
         }
     }
 };

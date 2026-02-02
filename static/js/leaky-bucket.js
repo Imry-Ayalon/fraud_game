@@ -21,13 +21,13 @@ const LeakyBucket = {
         container.innerHTML = `
             <!-- Educational Info -->
             <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
-                <div class="font-bold text-terminal-accent mb-2">🎯 Goal: Test your stolen credentials</div>
+                <div class="font-bold text-terminal-accent mb-2">🪣 Rate Limiting (Leaky Bucket)</div>
                 <p class="text-terminal-dim text-xs leading-relaxed">
                     Banks use <strong>"Leaky Bucket"</strong> algorithms to detect rapid fraudulent attempts.
-                    <br>• Each request fills the bucket
-                    <br>• The bucket slowly drains over time
-                    <br>• If it overflows = your IP gets BANNED!
-                    <br><br><strong>Your goal:</strong> Stay under 80% while testing cards. Wait between requests!
+                    <br>• <strong>Each card test fills the bucket</strong> (+10%)
+                    <br>• The bucket slowly drains over time (-1%/sec)
+                    <br>• If it overflows (100%) = your IP gets <span class="text-terminal-danger">BANNED</span>!
+                    <br><br>Watch the bucket as you test cards on the left. Wait between tests!
                 </p>
             </div>
             
@@ -68,37 +68,21 @@ const LeakyBucket = {
                 </div>
             </div>
             
-            <!-- Controls -->
-            <div class="mt-6 flex justify-center gap-4">
-                <button 
-                    id="bucket-add-btn"
-                    onclick="LeakyBucket.addRequest()"
-                    class="btn-terminal"
-                >
-                    + Add Request
-                </button>
-                <button 
-                    id="bucket-burst-btn"
-                    onclick="LeakyBucket.burst(5)"
-                    class="btn-terminal warning"
-                    title="WARNING: This is risky!"
-                >
-                    ⚡ Burst (5) - RISKY!
-                </button>
-                <button 
-                    id="bucket-reset-btn"
-                    onclick="LeakyBucket.reset()"
-                    class="btn-terminal"
-                >
-                    Reset
-                </button>
-            </div>
-            
             <!-- Strategy explanation -->
             <div class="mt-4 bg-terminal-warning/10 border border-terminal-warning/30 rounded p-3 text-xs">
-                <strong>💡 "Low and Slow" Strategy:</strong> Real fraudsters wait between requests to avoid detection. 
-                The bucket drains at 1 unit/sec, so space your requests at least 1 second apart to stay safe!
+                <strong>💡 "Low and Slow" Strategy:</strong> Real fraudsters wait between card tests to avoid detection. 
+                The bucket drains over time, so space your tests apart to stay safe!
             </div>
+            
+            <!-- Sandbox Controls (optional) -->
+            <details class="mt-3">
+                <summary class="text-xs text-terminal-dim cursor-pointer">🧪 Sandbox (test manually)</summary>
+                <div class="mt-2 flex justify-center gap-2">
+                    <button onclick="LeakyBucket.addRequest()" class="btn-terminal text-xs py-1 px-2">+ Add</button>
+                    <button onclick="LeakyBucket.burst(5)" class="btn-terminal warning text-xs py-1 px-2">⚡ Burst</button>
+                    <button onclick="LeakyBucket.reset()" class="btn-terminal text-xs py-1 px-2">Reset</button>
+                </div>
+            </details>
         `;
         
         // Start drain timer
@@ -225,123 +209,164 @@ const LeakyBucket = {
 // Testing Phase Controller
 const TestingPhase = {
     cardTested: false,
-    velocityOk: false,
+    consecutiveDeclines: 0,
     
     init() {
         this.cardTested = GameState.get('cardTestPassed') || false;
-        this.velocityOk = GameState.get('velocityTestPassed') || false;
+        this.consecutiveDeclines = 0;
         
-        LeakyBucket.render('leaky-bucket-viz');
-        
-        // Show card testing section immediately
-        document.getElementById('card-test-section')?.classList.remove('hidden');
-        this.renderCardTest();
-        
+        // Render the complete testing UI
+        this.render();
         this.checkCanAdvance();
     },
     
-    renderCardTest() {
-        const container = document.getElementById('card-test-ui');
-        if (!container) return;
-        
-        const t = window.TRANSLATIONS?.testing?.cards || {};
-        
-        container.innerHTML = `
-            <!-- Educational Info -->
-            <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
-                <div class="font-bold text-terminal-accent mb-2">💳 Card Testing</div>
-                <p class="text-terminal-dim text-xs leading-relaxed">
-                    Fraudsters test stolen cards with small $1 "donations" to charities.
-                    <br>• <span class="text-green-400">Approved</span> = Card is valid and usable
-                    <br>• <span class="text-yellow-400">Soft Decline</span> = Maybe a limit issue, can retry
-                    <br>• <span class="text-red-400">Hard Decline</span> = Card is blocked/stolen flag raised
-                    <br><br><strong>Goal:</strong> Get at least ONE approval to proceed!
-                </p>
-            </div>
-            
-            <div class="text-center">
-                <div class="mb-4">
-                    <div class="text-4xl mb-2">💳</div>
-                    <div class="text-sm text-terminal-dim">${t.test_amount || 'Test Amount: $1.00'}</div>
-                </div>
-                
-                <div id="card-result" class="mb-4 h-8">
-                    ${this.cardTested ? '<span class="text-terminal-text text-lg font-bold">✓ Card Verified!</span>' : ''}
-                </div>
-                
-                <div class="flex justify-center gap-4">
+    render() {
+        // Render card testing section
+        const cardSection = document.getElementById('card-test-ui');
+        if (cardSection) {
+            cardSection.innerHTML = `
+                <div class="text-center">
+                    <!-- Goal Box -->
+                    <div class="bg-terminal-accent/20 border-2 border-terminal-accent rounded p-4 mb-4">
+                        <div class="text-lg font-bold text-terminal-accent mb-1">🎯 GOAL: Get 1 Approved Card</div>
+                        <div class="text-xs text-terminal-dim">Each test fills the rate limiter. Don't overflow!</div>
+                    </div>
+                    
+                    <!-- Card Display -->
+                    <div class="text-5xl mb-3">💳</div>
+                    <div class="text-sm text-terminal-dim mb-4">$1.00 Test Transaction</div>
+                    
+                    <!-- Result Display -->
+                    <div id="card-result" class="h-12 flex items-center justify-center mb-4">
+                        ${this.cardTested 
+                            ? '<span class="text-green-400 text-xl font-bold">✓ CARD VERIFIED - Ready to proceed!</span>' 
+                            : '<span class="text-terminal-dim">Click below to test a card</span>'}
+                    </div>
+                    
+                    <!-- Test Button -->
                     <button 
                         id="test-card-btn"
                         onclick="TestingPhase.testCard()"
-                        class="btn-terminal ${this.cardTested ? 'opacity-50' : ''}"
+                        class="btn-terminal text-lg px-8 py-3 ${this.cardTested ? 'bg-green-500/20 border-green-500' : ''}"
                     >
-                        ${this.cardTested ? '✓ Card Tested' : 'Test Card'}
+                        ${this.cardTested ? '✓ Test Another Card' : '🧪 Test Card'}
                     </button>
+                    
+                    <!-- Decline Counter -->
+                    <div class="mt-4 text-sm">
+                        <span class="text-terminal-dim">Consecutive Declines:</span>
+                        <span id="decline-count" class="font-bold ml-2">0</span>
+                        <span class="text-terminal-dim">/3</span>
+                        <span class="text-xs text-terminal-danger ml-2">(3 = BUSTED)</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Render rate limiter with clear connection
+        const bucketSection = document.getElementById('leaky-bucket-viz');
+        if (bucketSection) {
+            bucketSection.innerHTML = `
+                <!-- Connection indicator -->
+                <div class="bg-terminal-warning/10 border border-terminal-warning/30 rounded p-3 mb-4 text-center">
+                    <span class="text-terminal-warning font-bold">⚡ Each card test adds +10%</span>
+                    <span class="text-terminal-dim text-xs ml-2">Drains slowly over time</span>
                 </div>
                 
-                <div id="decline-counter" class="mt-4 text-xs text-terminal-dim">
-                    ${t.consecutive || 'Consecutive Declines'}: <span id="decline-count">0</span>/3
+                <!-- Bucket visual -->
+                <div class="flex items-end justify-center gap-6">
+                    <div class="relative">
+                        <div class="leaky-bucket">
+                            <div id="bucket-water" class="bucket-water" style="height: 0%"></div>
+                            <div class="bucket-drain"></div>
+                        </div>
+                        <div class="absolute -right-10 top-0 h-full flex flex-col justify-between text-xs text-terminal-dim">
+                            <span class="text-terminal-danger font-bold">100% 💀</span>
+                            <span class="text-terminal-warning">80%</span>
+                            <span>50%</span>
+                            <span class="text-green-400">0%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="text-left text-sm space-y-2">
+                        <div>Level: <span id="bucket-level-text" class="font-bold">0%</span></div>
+                        <div id="bucket-status" class="text-green-400 font-bold">✓ Safe</div>
+                    </div>
                 </div>
-            </div>
-        `;
+                
+                <!-- Warning -->
+                <div class="mt-4 text-center text-xs text-terminal-dim">
+                    💡 <strong>Tip:</strong> Wait between tests to let the bucket drain!
+                </div>
+            `;
+            
+            // Start the drain timer
+            LeakyBucket.startDrain();
+        }
     },
     
-    consecutiveDeclines: 0,
-    
     testCard() {
-        // Add to leaky bucket
-        LeakyBucket.addRequest();
+        // Add to leaky bucket (+10%)
+        LeakyBucket.addRequest(1);
         
         const resultEl = document.getElementById('card-result');
-        const t = window.TRANSLATIONS?.testing?.cards || {};
-        
-        // Random outcome
         const roll = Math.random();
         
-        if (roll < 0.4) {
-            // Approved - slightly higher chance for game flow
+        if (roll < 0.45) {
+            // APPROVED
             this.consecutiveDeclines = 0;
             this.cardTested = true;
             GameState.set('cardTestPassed', true);
             
             if (resultEl) {
-                resultEl.innerHTML = `<span class="text-terminal-text text-lg font-bold">✓ ${t.approved || 'Approved'} - Card Valid!</span>`;
+                resultEl.innerHTML = `<span class="text-green-400 text-xl font-bold animate-pulse">✓ APPROVED - Card is valid!</span>`;
             }
             GameState.addHeat(5, 'card_test');
-            
-            // Enable advance
             this.checkCanAdvance();
+            
+            // Update button
+            const btn = document.getElementById('test-card-btn');
+            if (btn) {
+                btn.textContent = '✓ Test Another Card';
+                btn.classList.add('bg-green-500/20', 'border-green-500');
+            }
         } else if (roll < 0.75) {
-            // Soft decline
+            // SOFT DECLINE
             this.consecutiveDeclines++;
             if (resultEl) {
-                resultEl.innerHTML = `<span class="text-terminal-warning text-lg font-bold">⚠️ ${t.soft_decline || 'Soft Decline'} - Try Again</span>`;
+                resultEl.innerHTML = `<span class="text-terminal-warning text-xl font-bold">⚠️ Soft Decline - Try again!</span>`;
             }
             GameState.addHeat(15, 'soft_decline');
         } else {
-            // Hard decline
+            // HARD DECLINE
             this.consecutiveDeclines++;
             if (resultEl) {
-                resultEl.innerHTML = `<span class="text-terminal-danger text-lg font-bold">✗ ${t.hard_decline || 'Hard Decline'}</span>`;
+                resultEl.innerHTML = `<span class="text-terminal-danger text-xl font-bold">✗ HARD DECLINE - Card flagged!</span>`;
             }
             GameState.addHeat(35, 'hard_decline');
         }
         
-        // Update counter
+        // Update decline counter
         const countEl = document.getElementById('decline-count');
-        if (countEl) countEl.textContent = this.consecutiveDeclines;
+        if (countEl) {
+            countEl.textContent = this.consecutiveDeclines;
+            countEl.className = this.consecutiveDeclines >= 2 ? 'font-bold ml-2 text-terminal-danger' : 'font-bold ml-2';
+        }
         
-        // Check for hard block (3 consecutive declines)
+        // 3 consecutive declines = BUSTED
         if (this.consecutiveDeclines >= 3) {
-            GameState.addHeat(100, 'hard_block');
+            GameState.addHeat(100, 'velocity_blocked');
         }
     },
     
     checkCanAdvance() {
         const btn = document.getElementById('testing-advance-btn');
-        // Can advance if card was tested successfully
         if (btn) {
             btn.disabled = !this.cardTested;
+            if (this.cardTested) {
+                btn.textContent = 'Next Phase →';
+                btn.classList.add('animate-pulse');
+            }
         }
     }
 };

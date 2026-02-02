@@ -10,37 +10,28 @@ const GameState = {
     defaults: {
         phase: 'idle',
         level: 'script_kiddie',
-        dollars: 500,           // Changed from credits to dollars
-        cryptoBalance: 0,       // BTC or XMR balance for marketplace purchases
+        dollars: 500,
+        cryptoBalance: 0,
         cryptoType: null,
         heat: 0,
-        globalHeat: 0,
-        velocityScore: 0,
-        geoScore: 0,
-        deviceScore: 0,
-        behaviorScore: 0,
         inventory: [],
-        hasPgpKey: false,
-        pgpPublicKey: null,
+        // Phase 1
+        selectedScheme: null,
         hasTorConnection: false,
-        patience: 100,
+        hasPgpKey: false,
+        // Phase 2
+        cardTestPassed: false,
+        velocityScore: 0,
+        // Phase 3
         proxyType: null,
-        proxyCost: 0,
-        fingerprintConfig: {},
-        sessionCookies: false,
-        cookieTtl: 0,
+        fingerprintStrategy: null,
+        fraudMethod: null,
+        // Stats
         roundsPlayed: 0,
         roundsWon: 0,
         totalEarnings: 0,
         totalLosses: 0,
         language: 'en',
-        startedAt: null,
-        lastActionAt: null,
-        // Testing phase tracking
-        velocityTestPassed: false,
-        cardTestPassed: false,
-        // Evasion phase
-        fraudMethod: null,
     },
     
     state: null,
@@ -126,6 +117,25 @@ const GameState = {
         const phaseEl = document.getElementById('phase-display');
         if (phaseEl && window.TRANSLATIONS?.phases) {
             phaseEl.textContent = window.TRANSLATIONS.phases[this.state.phase] || this.state.phase;
+        }
+        
+        // Update scheme display in header
+        const schemeEl = document.getElementById('scheme-display');
+        if (schemeEl) {
+            const schemeNames = {
+                'ato': '🔓 ATO',
+                'carding': '💳 Carding',
+                'refund': '📦 Refund',
+                'triangulation': '🔺 Triangulation',
+                'promo': '🎁 Promo',
+                'synthetic': '🧬 Synthetic'
+            };
+            if (this.state.selectedScheme) {
+                schemeEl.textContent = schemeNames[this.state.selectedScheme] || this.state.selectedScheme;
+                schemeEl.parentElement?.classList.remove('hidden');
+            } else {
+                schemeEl.parentElement?.classList.add('hidden');
+            }
         }
         
         // Update inventory display (always visible)
@@ -311,23 +321,28 @@ const GameEngine = {
     
     completeRound() {
         const earnings = this.calculateEarnings();
-        GameState.addCredits(earnings);
+        GameState.addDollars(earnings);
         GameState.set('roundsPlayed', GameState.get('roundsPlayed') + 1);
         GameState.set('roundsWon', GameState.get('roundsWon') + 1);
         
         // Reset round-specific state
         GameState.set('heat', 0);
-        GameState.set('velocityScore', 0);
-        GameState.set('geoScore', 0);
-        GameState.set('deviceScore', 0);
-        GameState.set('behaviorScore', 0);
         GameState.set('inventory', []);
+        GameState.set('selectedScheme', null);
+        GameState.set('hasTorConnection', false);
+        GameState.set('hasPgpKey', false);
+        GameState.set('cryptoBalance', 0);
+        GameState.set('cardTestPassed', false);
+        GameState.set('velocityScore', 0);
+        GameState.set('proxyType', null);
+        GameState.set('fingerprintStrategy', null);
+        GameState.set('fraudMethod', null);
         
         // Check level up
         this.checkLevelUp();
         
         // Show success message and return to idle
-        alert(`Round complete! Earned ${earnings} credits.`);
+        alert(`Round complete! Earned $${earnings}.`);
         this.showPhase('idle');
     },
     
@@ -360,18 +375,16 @@ const GameEngine = {
     },
     
     getBusted(reason) {
-        // Apply penalty
-        const penalty = Math.max(100, Math.floor(GameState.get('credits') * 0.5));
-        GameState.set('credits', Math.max(0, GameState.get('credits') - penalty));
+        // Apply penalty - lose 50% of dollars
+        const currentDollars = GameState.get('dollars') || 0;
+        const penalty = Math.max(50, Math.floor(currentDollars * 0.5));
+        GameState.set('dollars', Math.max(0, currentDollars - penalty));
         GameState.set('totalLosses', GameState.get('totalLosses') + penalty);
-        
-        // Add global heat
-        GameState.set('globalHeat', Math.min(100, GameState.get('globalHeat') + 10));
         
         // Show bust reason
         const reasonEl = document.getElementById('bust-reason');
         if (reasonEl) {
-            reasonEl.textContent = `Reason: ${reason.replace(/_/g, ' ')}. Lost ${penalty} credits.`;
+            reasonEl.textContent = `Reason: ${reason.replace(/_/g, ' ')}. Lost $${penalty}.`;
         }
         
         // Show busted screen
@@ -401,40 +414,6 @@ const GameEngine = {
         // Continue with current phase - risk bust
     },
     
-    submitDefenseRule() {
-        const ruleEl = document.getElementById('defense-rule');
-        const rule = ruleEl?.value || '';
-        
-        if (rule.trim()) {
-            console.log('Defense rule submitted:', rule);
-            // Could send to server for analysis
-            alert('Rule submitted! Great defensive thinking.');
-        }
-    },
-    
-    checkRaid() {
-        const globalHeat = GameState.get('globalHeat');
-        const threshold = 70;
-        
-        if (globalHeat > threshold) {
-            const excess = globalHeat - threshold;
-            const probability = 0.05 + (excess * 0.01);
-            
-            if (Math.random() < probability) {
-                // RAID!
-                this.triggerRaid();
-                return true;
-            }
-        }
-        return false;
-    },
-    
-    triggerRaid() {
-        // Game over - total loss
-        GameState.reset();
-        alert('DAWN RAID! Law enforcement has seized all assets. Game Over.');
-        this.showPhase('idle');
-    }
 };
 
 

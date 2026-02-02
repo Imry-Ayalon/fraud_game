@@ -1,317 +1,6 @@
 /**
- * Behavioral Biometrics Tracking
- * Tracks mouse movements and keystroke dynamics to detect bot behavior
+ * Phase Controllers - Evasion and Cash Out
  */
-
-const BiometricsTracker = {
-    mouseMovements: [],
-    keystrokes: [],
-    isTracking: false,
-    containerId: null,
-    
-    init(containerId) {
-        this.containerId = containerId;
-        this.render();
-    },
-    
-    render() {
-        const container = document.getElementById(this.containerId);
-        if (!container) return;
-        
-        const t = window.TRANSLATIONS?.testing?.biometrics || {};
-        
-        container.innerHTML = `
-            <div class="space-y-4">
-                <!-- Mouse tracking area -->
-                <div>
-                    <div class="text-sm mb-2">${t.mouse || 'Mouse Movement'}</div>
-                    <div 
-                        id="mouse-track-area" 
-                        class="biometrics-area bg-black/30 cursor-crosshair"
-                        onmousemove="BiometricsTracker.trackMouse(event)"
-                    >
-                        <div class="absolute inset-0 flex items-center justify-center text-terminal-dim text-sm pointer-events-none">
-                            Move your mouse here naturally
-                        </div>
-                        <svg id="mouse-trail-svg" class="absolute inset-0 w-full h-full pointer-events-none">
-                            <path id="mouse-path" fill="none" stroke="#00aaff" stroke-width="2" opacity="0.5"/>
-                        </svg>
-                    </div>
-                </div>
-                
-                <!-- Keystroke tracking -->
-                <div>
-                    <div class="text-sm mb-2">${t.keyboard || 'Keystroke Dynamics'}</div>
-                    <input 
-                        type="text" 
-                        id="keystroke-input"
-                        class="input-terminal w-full"
-                        placeholder="Type something here..."
-                        onkeydown="BiometricsTracker.keyDown(event)"
-                        onkeyup="BiometricsTracker.keyUp(event)"
-                    />
-                </div>
-                
-                <!-- Analysis result -->
-                <div id="biometrics-result" class="text-center py-4">
-                    <button 
-                        onclick="BiometricsTracker.analyze()"
-                        class="btn-terminal"
-                    >
-                        Analyze Behavior
-                    </button>
-                </div>
-                
-                <!-- Tip -->
-                <div class="text-xs text-terminal-dim text-center">
-                    💡 ${t.tip || 'Move naturally - straight lines and instant typing expose bots'}
-                </div>
-            </div>
-        `;
-        
-        this.isTracking = true;
-        this.mouseMovements = [];
-        this.keystrokes = [];
-    },
-    
-    trackMouse(event) {
-        if (!this.isTracking) return;
-        
-        const area = document.getElementById('mouse-track-area');
-        if (!area) return;
-        
-        const rect = area.getBoundingClientRect();
-        const x = event.clientX - rect.left;
-        const y = event.clientY - rect.top;
-        
-        this.mouseMovements.push({
-            x,
-            y,
-            timestamp: performance.now()
-        });
-        
-        // Draw trail
-        this.drawMouseTrail();
-        
-        // Limit stored movements
-        if (this.mouseMovements.length > 500) {
-            this.mouseMovements = this.mouseMovements.slice(-500);
-        }
-    },
-    
-    drawMouseTrail() {
-        const path = document.getElementById('mouse-path');
-        if (!path || this.mouseMovements.length < 2) return;
-        
-        // Only draw last 100 points
-        const points = this.mouseMovements.slice(-100);
-        
-        let d = `M ${points[0].x} ${points[0].y}`;
-        for (let i = 1; i < points.length; i++) {
-            d += ` L ${points[i].x} ${points[i].y}`;
-        }
-        
-        path.setAttribute('d', d);
-    },
-    
-    keyDown(event) {
-        if (!this.isTracking) return;
-        
-        const key = event.key;
-        const existingKey = this.keystrokes.find(k => k.key === key && !k.releaseTime);
-        
-        if (!existingKey) {
-            this.keystrokes.push({
-                key,
-                pressTime: performance.now(),
-                releaseTime: null
-            });
-        }
-    },
-    
-    keyUp(event) {
-        if (!this.isTracking) return;
-        
-        const key = event.key;
-        const keystroke = this.keystrokes.find(k => k.key === key && !k.releaseTime);
-        
-        if (keystroke) {
-            keystroke.releaseTime = performance.now();
-        }
-    },
-    
-    analyze() {
-        const resultEl = document.getElementById('biometrics-result');
-        const t = window.TRANSLATIONS?.testing?.biometrics || {};
-        
-        let botScore = 0;
-        const analysis = [];
-        
-        // Analyze mouse movements
-        if (this.mouseMovements.length >= 10) {
-            const straightLineRatio = this.calculateStraightLineRatio();
-            
-            if (straightLineRatio > 0.8) {
-                botScore += 40;
-                analysis.push({
-                    type: 'mouse',
-                    result: 'suspicious',
-                    detail: `${Math.round(straightLineRatio * 100)}% straight line movements`
-                });
-            } else {
-                analysis.push({
-                    type: 'mouse',
-                    result: 'human',
-                    detail: 'Natural curved movements detected'
-                });
-            }
-        } else {
-            analysis.push({
-                type: 'mouse',
-                result: 'insufficient',
-                detail: 'Not enough mouse data'
-            });
-        }
-        
-        // Analyze keystrokes
-        if (this.keystrokes.length >= 5) {
-            const keystrokeAnalysis = this.analyzeKeystrokes();
-            
-            if (keystrokeAnalysis.suspicious) {
-                botScore += keystrokeAnalysis.score;
-                analysis.push({
-                    type: 'keyboard',
-                    result: 'suspicious',
-                    detail: keystrokeAnalysis.reason
-                });
-            } else {
-                analysis.push({
-                    type: 'keyboard',
-                    result: 'human',
-                    detail: 'Natural typing variance detected'
-                });
-            }
-        } else {
-            analysis.push({
-                type: 'keyboard',
-                result: 'insufficient',
-                detail: 'Not enough keystroke data'
-            });
-        }
-        
-        // Determine result
-        let resultClass, resultText;
-        if (botScore >= 50) {
-            resultClass = 'text-terminal-danger';
-            resultText = t.bot_detected || 'BOT DETECTED';
-            GameState.addHeat(50, 'bot_detected');
-        } else if (botScore >= 25) {
-            resultClass = 'text-terminal-warning';
-            resultText = 'Suspicious';
-            GameState.addHeat(20, 'suspicious_behavior');
-        } else {
-            resultClass = 'text-terminal-text';
-            resultText = t.human_verified || 'Human Verified';
-        }
-        
-        // Display result
-        if (resultEl) {
-            resultEl.innerHTML = `
-                <div class="text-2xl font-bold ${resultClass} mb-4">${resultText}</div>
-                <div class="text-sm space-y-2 text-left">
-                    ${analysis.map(a => `
-                        <div class="flex items-center gap-2">
-                            <span class="${a.result === 'human' ? 'text-terminal-text' : a.result === 'suspicious' ? 'text-terminal-danger' : 'text-terminal-dim'}">
-                                ${a.result === 'human' ? '✓' : a.result === 'suspicious' ? '✗' : '?'}
-                            </span>
-                            <span class="text-terminal-dim">${a.type}:</span>
-                            <span>${a.detail}</span>
-                        </div>
-                    `).join('')}
-                </div>
-                <div class="mt-4 text-xs text-terminal-dim">
-                    Bot Score: ${botScore}/100
-                </div>
-            `;
-        }
-        
-        // Update game state
-        GameState.set('behaviorScore', botScore);
-    },
-    
-    calculateStraightLineRatio() {
-        if (this.mouseMovements.length < 3) return 0;
-        
-        let straightCount = 0;
-        
-        for (let i = 1; i < this.mouseMovements.length - 1; i++) {
-            const p1 = this.mouseMovements[i - 1];
-            const p2 = this.mouseMovements[i];
-            const p3 = this.mouseMovements[i + 1];
-            
-            // Calculate angle change
-            const angle1 = Math.atan2(p2.y - p1.y, p2.x - p1.x);
-            const angle2 = Math.atan2(p3.y - p2.y, p3.x - p2.x);
-            const angleDiff = Math.abs(angle2 - angle1);
-            
-            // If angle change is very small, it's nearly straight
-            if (angleDiff < 0.1 || angleDiff > Math.PI * 2 - 0.1) {
-                straightCount++;
-            }
-        }
-        
-        return straightCount / (this.mouseMovements.length - 2);
-    },
-    
-    analyzeKeystrokes() {
-        const completedKeystrokes = this.keystrokes.filter(k => k.releaseTime);
-        
-        if (completedKeystrokes.length < 2) {
-            return { suspicious: false, score: 0, reason: '' };
-        }
-        
-        // Check for consistent timing (bot behavior)
-        const intervals = [];
-        for (let i = 1; i < completedKeystrokes.length; i++) {
-            const interval = completedKeystrokes[i].pressTime - completedKeystrokes[i - 1].releaseTime;
-            intervals.push(interval);
-        }
-        
-        const avgInterval = intervals.reduce((a, b) => a + b, 0) / intervals.length;
-        const variance = intervals.reduce((sum, i) => sum + Math.pow(i - avgInterval, 2), 0) / intervals.length;
-        
-        // Check for instant typing
-        const hasInstantTyping = completedKeystrokes.some(k => 
-            (k.releaseTime - k.pressTime) < 10  // Less than 10ms
-        );
-        
-        let score = 0;
-        let reasons = [];
-        
-        if (variance < 100) {  // Very consistent = bot
-            score += 40;
-            reasons.push('Inhuman typing consistency');
-        }
-        
-        if (hasInstantTyping) {
-            score += 30;
-            reasons.push('Instant key press/release');
-        }
-        
-        return {
-            suspicious: score > 0,
-            score,
-            reason: reasons.join(', ')
-        };
-    },
-    
-    reset() {
-        this.mouseMovements = [];
-        this.keystrokes = [];
-        this.render();
-    }
-};
-
 
 // Evasion Phase Controller
 const EvasionPhase = {
@@ -353,13 +42,28 @@ const EvasionPhase = {
     },
     
     init() {
-        // Load any saved state
-        this.selectedMethod = GameState.get('fraudMethod') || null;
+        // Load the scheme selected in Phase 1 (permanent choice)
+        const selectedScheme = GameState.get('selectedScheme');
+        if (selectedScheme) {
+            this.selectedMethod = selectedScheme;
+            GameState.set('fraudMethod', selectedScheme);
+        } else {
+            this.selectedMethod = GameState.get('fraudMethod') || null;
+        }
+        
         this.proxyConfigured = !!GameState.get('proxyType');
         this.fingerprintConfigured = !!GameState.get('fingerprintStrategy');
         
+        // Hide method selection section - scheme already chosen in Phase 1
+        const methodSection = document.getElementById('method-section');
+        if (methodSection) {
+            methodSection.classList.add('hidden');
+        }
+        
+        // Show what scheme was selected at the top
+        this.showSchemeHeader();
+        
         this.renderProxyOptions();
-        this.updateMethodUI();
         this.updateProxyUI();
         
         if (this.selectedMethod) {
@@ -369,43 +73,29 @@ const EvasionPhase = {
         this.checkCanAdvance();
     },
     
-    selectMethod(method) {
-        this.selectedMethod = method;
-        GameState.set('fraudMethod', method);
+    showSchemeHeader() {
+        const methodInfo = this.methodInfo[this.selectedMethod];
+        if (!methodInfo) return;
         
-        // Reset fingerprint when method changes
-        this.fingerprintConfigured = false;
-        GameState.set('fingerprintStrategy', null);
-        
-        // Update UI - highlight selected
-        document.querySelectorAll('.method-card').forEach(card => {
-            card.classList.remove('ring-2', 'ring-terminal-accent');
-            if (card.dataset.method === method) {
-                card.classList.add('ring-2', 'ring-terminal-accent');
-            }
-        });
-        
-        this.updateMethodUI();
-        this.renderFingerprintForMethod();
-        this.checkCanAdvance();
-    },
-    
-    updateMethodUI() {
-        const selectedDiv = document.getElementById('selected-method');
-        const nameSpan = document.getElementById('method-name');
-        
-        if (this.selectedMethod && selectedDiv && nameSpan) {
-            const info = this.methodInfo[this.selectedMethod];
-            nameSpan.textContent = info ? info.name : this.selectedMethod;
-            selectedDiv.classList.remove('hidden');
+        // Add a header showing the selected scheme
+        const evasionSection = document.querySelector('#phase-evasion .p-4.space-y-6');
+        if (evasionSection) {
+            const existingHeader = document.getElementById('scheme-header');
+            if (existingHeader) existingHeader.remove();
             
-            // Highlight the selected card
-            document.querySelectorAll('.method-card').forEach(card => {
-                card.classList.remove('ring-2', 'ring-terminal-accent');
-                if (card.dataset.method === this.selectedMethod) {
-                    card.classList.add('ring-2', 'ring-terminal-accent');
-                }
-            });
+            const headerDiv = document.createElement('div');
+            headerDiv.id = 'scheme-header';
+            headerDiv.className = 'bg-terminal-accent/10 border border-terminal-accent/30 rounded p-4 mb-4';
+            headerDiv.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">${methodInfo.name.split(' ')[0]}</span>
+                    <div>
+                        <div class="font-bold text-terminal-accent">${methodInfo.name}</div>
+                        <div class="text-xs text-terminal-dim">${methodInfo.description}</div>
+                    </div>
+                </div>
+            `;
+            evasionSection.insertBefore(headerDiv, evasionSection.firstChild);
         }
     },
     
@@ -560,37 +250,6 @@ const EvasionPhase = {
         }
     },
     
-    renderFingerprintConfig() {
-        const container = document.getElementById('fingerprint-config');
-        if (!container) return;
-        
-        const t = window.TRANSLATIONS?.evasion?.fingerprint || {};
-        
-        const params = [
-            { id: 'ip_geo', label: t.ip_geo || 'IP Geolocation', icon: '📍' },
-            { id: 'user_agent', label: t.user_agent || 'User Agent', icon: '🌐' },
-            { id: 'canvas', label: t.canvas || 'Canvas Hash', icon: '🎨' },
-            { id: 'timezone', label: t.timezone || 'Timezone', icon: '🕐' },
-        ];
-        
-        container.innerHTML = params.map(param => `
-            <div class="fingerprint-param" id="fp-${param.id}">
-                <div>
-                    <span class="mr-2">${param.icon}</span>
-                    <span>${param.label}</span>
-                </div>
-                <select 
-                    class="input-terminal text-sm"
-                    onchange="EvasionPhase.updateFingerprint('${param.id}', this.value)"
-                >
-                    <option value="">Select...</option>
-                    <option value="match">Match Victim</option>
-                    <option value="mismatch">Current (Mismatch)</option>
-                </select>
-            </div>
-        `).join('');
-    },
-    
     renderProxyOptions() {
         const container = document.getElementById('proxy-options');
         if (!container) return;
@@ -615,25 +274,6 @@ const EvasionPhase = {
                 <div class="text-xs text-terminal-text mt-2">+0% Base Heat</div>
             </button>
         `;
-    },
-    
-    updateFingerprint(param, value) {
-        const config = GameState.get('fingerprintConfig') || {};
-        config[param] = value;
-        GameState.set('fingerprintConfig', config);
-        
-        // Update visual
-        const el = document.getElementById(`fp-${param}`);
-        if (el) {
-            el.classList.remove('match', 'mismatch');
-            el.classList.add(value);
-            
-            if (value === 'mismatch') {
-                // Add heat for mismatch
-                const heatAmounts = { ip_geo: 50, user_agent: 30, canvas: 10, timezone: 20 };
-                GameState.addHeat(heatAmounts[param] || 20, `fingerprint_${param}`);
-            }
-        }
     },
     
     selectProxy(type) {
@@ -733,7 +373,7 @@ const LaunderingPhase = {
                 <div class="mb-4">
                     <label class="text-sm text-terminal-dim">${t.amount || 'Amount'}</label>
                     <select id="checkout-amount" class="input-terminal ml-2" onchange="LaunderingPhase.updateRiskPreview()">
-                        <option value="25">$25 (Safest)</option>
+                        <option value="25" selected>$25 (Safest)</option>
                         <option value="50">$50 (Low Risk)</option>
                         <option value="100">$100 (Medium Risk)</option>
                         <option value="250">$250 (High Risk)</option>
@@ -779,12 +419,12 @@ const LaunderingPhase = {
         
         // Amount-based risk multiplier
         let amountRisk = 0;
-        if (amount <= 25) amountRisk = 5;
-        else if (amount <= 50) amountRisk = 10;
-        else if (amount <= 100) amountRisk = 20;
-        else if (amount <= 250) amountRisk = 40;
-        else if (amount <= 500) amountRisk = 60;
-        else amountRisk = 85;
+        if (amount <= 25) amountRisk = 0;      // Safest - near zero risk
+        else if (amount <= 50) amountRisk = 8;
+        else if (amount <= 100) amountRisk = 18;
+        else if (amount <= 250) amountRisk = 35;
+        else if (amount <= 500) amountRisk = 55;
+        else amountRisk = 80;
         
         // Method-based risk modifier
         const method = state.fraudMethod;
@@ -864,9 +504,12 @@ const LaunderingPhase = {
                     <div class="text-terminal-text text-2xl font-bold mb-2">✓ ${t.approved || 'APPROVED!'}</div>
                     <div class="text-sm">Gift card code: ${this.generateCode()}</div>
                     <div class="text-xs text-terminal-dim mt-2">+$${amount} to your payout</div>
+                    <div class="mt-4 flex justify-center gap-4">
+                        <button onclick="LaunderingPhase.renderCheckout()" class="btn-terminal">🎁 Cash Out More</button>
+                        <button onclick="GameEngine.completeRound()" class="btn-terminal success">✓ Complete Round</button>
+                    </div>
                 `;
                 // Add earnings
-                GameState.addToInventory({ id: 'gift_card', value: amount, cost: 0 });
                 GameState.state.dollars = (GameState.state.dollars || 0) + amount;
                 GameState.save();
                 GameState.updateUI();
@@ -933,9 +576,12 @@ const LaunderingPhase = {
                     <div class="text-terminal-text text-2xl font-bold mb-2">✓ APPROVED (after review)</div>
                     <div class="text-sm">Gift card code: ${this.generateCode()}</div>
                     <div class="text-xs text-terminal-dim mt-2">+$${this.currentAmount} to your payout. Lucky!</div>
+                    <div class="mt-4 flex justify-center gap-4">
+                        <button onclick="LaunderingPhase.renderCheckout()" class="btn-terminal">🎁 Cash Out More</button>
+                        <button onclick="GameEngine.completeRound()" class="btn-terminal success">✓ Complete Round</button>
+                    </div>
                 `;
             }
-            GameState.addToInventory({ id: 'gift_card', value: this.currentAmount, cost: 0 });
             GameState.state.dollars = (GameState.state.dollars || 0) + this.currentAmount;
             GameState.save();
             GameState.updateUI();
@@ -954,6 +600,5 @@ const LaunderingPhase = {
 };
 
 
-window.BiometricsTracker = BiometricsTracker;
 window.EvasionPhase = EvasionPhase;
 window.LaunderingPhase = LaunderingPhase;
