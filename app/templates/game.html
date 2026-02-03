@@ -767,10 +767,9 @@ const AdminMode = {
         // Setup: scheme selected, tor connected, has items
         GameState.state.selectedScheme = 'carding';
         GameState.state.hasTorConnection = true;
-        GameState.state.hasPgpKey = true;
         GameState.state.cryptoBalance = 50;
         GameState.state.cryptoType = 'btc';
-        GameState.state.inventory = [{ id: 'cc_cvv', cost: 30, heat: 25 }];
+        GameState.state.inventory = [{ id: 'cc_cvv', cost: 30, heat: 25, expiresIn: 3 }];
         GameState.state.fraudMethod = 'carding';
         GameState.save();
         GameState.updateUI();

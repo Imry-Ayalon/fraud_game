@@ -11,6 +11,28 @@
     --terminal-accent: #00aaff;
 }
 
+/* Main title (Red Team headline) - improved readability */
+.crt-glow {
+    text-shadow: 
+        0 0 5px var(--terminal-text),
+        0 0 10px var(--terminal-text),
+        0 0 20px var(--terminal-accent);
+    letter-spacing: 0.05em;
+}
+
+/* Game title - larger and more visible */
+.game-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 
+        0 0 10px var(--terminal-text),
+        0 0 20px var(--terminal-text),
+        0 0 40px var(--terminal-accent),
+        2px 2px 0 #000;
+    letter-spacing: 0.1em;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
     width: 8px;
@@ -184,12 +206,32 @@
     background: var(--terminal-text);
     border-radius: 50%;
     top: -4px;
-    animation: packet-flow 1s infinite linear;
+    animation: packet-flow-forward 1.2s infinite linear;
 }
 
-@keyframes packet-flow {
-    0% { left: 0; }
-    100% { left: 100%; }
+/* Bidirectional animation - shows data flowing in reverse direction */
+.tor-connection-line.active.bidirectional::before {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--terminal-accent);
+    border-radius: 50%;
+    top: -3px;
+    animation: packet-flow-reverse 1.4s infinite linear;
+    animation-delay: 0.6s;
+}
+
+@keyframes packet-flow-forward {
+    0% { left: 0; opacity: 1; }
+    90% { opacity: 1; }
+    100% { left: calc(100% - 10px); opacity: 0; }
+}
+
+@keyframes packet-flow-reverse {
+    0% { left: calc(100% - 8px); opacity: 1; }
+    90% { opacity: 1; }
+    100% { left: 0; opacity: 0; }
 }
 
 /* Leaky bucket visualization */

@@ -121,9 +121,9 @@
             <div class="max-w-7xl mx-auto flex items-center justify-between">
                 <!-- Logo/Title -->
                 <div class="flex items-center gap-3">
-                    <div class="text-terminal-accent text-2xl">⚡</div>
+                    <div class="text-terminal-accent text-3xl">⚡</div>
                     <div>
-                        <h1 class="text-lg font-bold crt-glow">
+                        <h1 class="text-xl font-bold game-title">
                             {{ t.app.title if t.app else 'Red Team: Financial Defense' }}
                         </h1>
                         <p class="text-xs text-terminal-dim">
@@ -159,6 +159,16 @@
                     
                     <!-- Separator -->
                     <div class="text-terminal-dim/30">|</div>
+                    
+                    <!-- Instructions button -->
+                    <button 
+                        id="header-help-btn"
+                        onclick="showInstructionsModal()"
+                        class="px-2 py-1 border border-terminal-accent/50 rounded text-xs text-terminal-accent hover:bg-terminal-accent/20 transition-colors"
+                        title="{{ t.instructions.button_title if t.instructions else 'How to Play' }}"
+                    >
+                        ❓ {{ t.instructions.button if t.instructions else 'Help' }}
+                    </button>
                     
                     <!-- New Game button (always accessible) -->
                     <button 
@@ -223,6 +233,81 @@
         </footer>
     </div>
     
+    <!-- Instructions Modal -->
+    <div id="instructions-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/80" onclick="hideInstructionsModal()"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl max-h-[80vh] overflow-auto bg-terminal-bg border border-terminal-accent rounded-lg p-6 m-4">
+            <button onclick="hideInstructionsModal()" class="absolute top-4 {{ 'left-4' if is_rtl else 'right-4' }} text-terminal-dim hover:text-terminal-text text-2xl">&times;</button>
+            
+            <h2 class="text-xl font-bold text-terminal-accent mb-4">
+                {{ t.instructions.title if t.instructions else '❓ How to Play' }}
+            </h2>
+            
+            <!-- Objective -->
+            <div class="mb-6">
+                <h3 class="font-bold text-terminal-warning mb-2">{{ t.instructions.objective_title if t.instructions else '🎯 Objective' }}</h3>
+                <p class="text-sm text-terminal-dim">
+                    {{ t.instructions.objective if t.instructions else 'Complete fraud schemes to earn money while avoiding detection. Balance risk vs reward - the higher the payout, the more heat you generate.' }}
+                </p>
+            </div>
+            
+            <!-- Phases -->
+            <div class="mb-6">
+                <h3 class="font-bold text-terminal-warning mb-2">{{ t.instructions.phases_title if t.instructions else '📋 Game Phases' }}</h3>
+                <div class="space-y-3 text-sm">
+                    <div class="border-l-2 border-terminal-accent pl-3">
+                        <div class="font-bold text-terminal-text">1. {{ t.instructions.phase1_title if t.instructions else 'Reconnaissance' }}</div>
+                        <p class="text-terminal-dim">{{ t.instructions.phase1_desc if t.instructions else 'Connect to Tor, exchange crypto, and purchase tools from the dark web marketplace.' }}</p>
+                    </div>
+                    <div class="border-l-2 border-terminal-warning pl-3">
+                        <div class="font-bold text-terminal-text">2. {{ t.instructions.phase2_title if t.instructions else 'Card Testing' }}</div>
+                        <p class="text-terminal-dim">{{ t.instructions.phase2_desc if t.instructions else 'Test stolen cards without triggering rate limiters. Watch the bucket - too many tests = bust!' }}</p>
+                    </div>
+                    <div class="border-l-2 border-terminal-danger pl-3">
+                        <div class="font-bold text-terminal-text">3. {{ t.instructions.phase3_title if t.instructions else 'Evasion' }}</div>
+                        <p class="text-terminal-dim">{{ t.instructions.phase3_desc if t.instructions else 'Configure your digital fingerprint and proxy to avoid fraud detection systems.' }}</p>
+                    </div>
+                    <div class="border-l-2 border-green-500 pl-3">
+                        <div class="font-bold text-terminal-text">4. {{ t.instructions.phase4_title if t.instructions else 'Cash Out' }}</div>
+                        <p class="text-terminal-dim">{{ t.instructions.phase4_desc if t.instructions else 'Convert your crypto to clean money through tumblers. Higher amounts = more scrutiny.' }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Risk -->
+            <div class="mb-6">
+                <h3 class="font-bold text-terminal-warning mb-2">{{ t.instructions.risk_title if t.instructions else '🔥 Risk System' }}</h3>
+                <p class="text-sm text-terminal-dim mb-2">
+                    {{ t.instructions.risk_desc if t.instructions else 'Every action adds heat. When heat reaches 100%, you get busted and lose money.' }}
+                </p>
+                <div class="text-xs space-y-1">
+                    <div class="text-green-400">0-25%: {{ t.instructions.risk_safe if t.instructions else 'Safe - proceed normally' }}</div>
+                    <div class="text-yellow-400">25-50%: {{ t.instructions.risk_caution if t.instructions else 'Caution - increased scrutiny' }}</div>
+                    <div class="text-orange-400">50-85%: {{ t.instructions.risk_high if t.instructions else 'High Risk - consider aborting' }}</div>
+                    <div class="text-red-400">85-100%: {{ t.instructions.risk_critical if t.instructions else 'Critical - one wrong move = bust' }}</div>
+                </div>
+            </div>
+            
+            <!-- Tips -->
+            <div class="mb-4">
+                <h3 class="font-bold text-terminal-warning mb-2">{{ t.instructions.tips_title if t.instructions else '💡 Tips' }}</h3>
+                <ul class="text-sm text-terminal-dim list-disc list-inside space-y-1">
+                    <li>{{ t.instructions.tip1 if t.instructions else 'Cheaper items expire faster - use them quickly!' }}</li>
+                    <li>{{ t.instructions.tip2 if t.instructions else 'Fullz cost more but have higher success rates.' }}</li>
+                    <li>{{ t.instructions.tip3 if t.instructions else 'Residential proxies cost more but add no heat.' }}</li>
+                    <li>{{ t.instructions.tip4 if t.instructions else 'When heat is high, consider aborting to save your money.' }}</li>
+                </ul>
+            </div>
+            
+            <button 
+                onclick="hideInstructionsModal()" 
+                class="w-full py-2 border border-terminal-accent text-terminal-accent rounded hover:bg-terminal-accent/20 transition-colors"
+            >
+                {{ t.instructions.close if t.instructions else 'Got it!' }}
+            </button>
+        </div>
+    </div>
+
     <!-- Game Constants (must load first) -->
     <script src="/static/js/constants.js?v={{ settings.script_version }}"></script>
     <!-- Theme Manager -->
@@ -230,20 +315,42 @@
     <!-- Game state (stored in localStorage) -->
     <script src="/static/js/game.js?v={{ settings.script_version }}"></script>
     <script>
+        // Instructions modal functions
+        function showInstructionsModal() {
+            document.getElementById('instructions-modal')?.classList.remove('hidden');
+        }
+        
+        function hideInstructionsModal() {
+            document.getElementById('instructions-modal')?.classList.add('hidden');
+        }
+        
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                hideInstructionsModal();
+            }
+        });
+        
         // Language toggle
         function toggleLanguage() {
             const currentLang = '{{ lang }}';
             const newLang = currentLang === 'en' ? 'he' : 'en';
             localStorage.setItem('gameLanguage', newLang);
-            window.location.href = '/?lang=' + newLang;
+            // Preserve other query params (like admin=1)
+            const url = new URL(window.location.href);
+            url.searchParams.set('lang', newLang);
+            window.location.href = url.toString();
         }
         
         // Initialize on load
         document.addEventListener('DOMContentLoaded', () => {
             // Load saved language preference
             const savedLang = localStorage.getItem('gameLanguage');
-            if (savedLang && savedLang !== '{{ lang }}') {
-                window.location.href = '/?lang=' + savedLang;
+            const url = new URL(window.location.href);
+            const currentLang = url.searchParams.get('lang') || '{{ lang }}';
+            if (savedLang && savedLang !== currentLang) {
+                url.searchParams.set('lang', savedLang);
+                window.location.href = url.toString();
             }
             
             // Initialize theme manager

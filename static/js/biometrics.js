@@ -88,12 +88,31 @@ const EvasionPhase = {
     _renderFingerprintOptions() {
         const infoDiv = document.getElementById('fingerprint-info');
         const configDiv = document.getElementById('fingerprint-config');
+        const sectionTitle = document.querySelector('#fingerprint-section h3');
         
         if (!this.selectedMethod || !infoDiv || !configDiv) return;
         
         const scheme = GAME_CONFIG.SCHEMES[this.selectedMethod];
         
-        infoDiv.innerHTML = `<p class="text-terminal-dim text-xs leading-relaxed">${this._getSchemeFingerTip(this.selectedMethod)}</p>`;
+        // Dynamic headline based on fingerprint type
+        const headlines = {
+            match: t('fingerprint.headline_match', "🎭 Match Victim's Fingerprint"),
+            blend: t('fingerprint.headline_blend', '🌐 Blend In With Common Users'),
+            unique: t('fingerprint.headline_unique', '🎲 Generate Unique Identity'),
+            consistent: t('fingerprint.headline_consistent', '👤 Maintain Consistent Identity')
+        };
+        
+        if (sectionTitle) {
+            sectionTitle.textContent = headlines[scheme.fingerprintType] || t('evasion.fingerprint.title', '🖥️ Device Fingerprint Strategy');
+        }
+        
+        // Fingerprint definition + scheme-specific tip
+        infoDiv.innerHTML = `
+            <div class="font-bold text-terminal-accent text-xs mb-2">🔍 ${t('fingerprint.what_is', 'What is a Fingerprint?')}</div>
+            <p class="text-terminal-dim text-xs leading-relaxed mb-2">${t('fingerprint.definition', 'A fingerprint is a combination of your internet identifiers: IP address, browser user-agent, screen resolution, timezone, installed fonts, etc.')}</p>
+            <hr class="border-terminal-dim/30 my-2">
+            <p class="text-terminal-dim text-xs leading-relaxed">${this._getSchemeFingerTip(this.selectedMethod)}</p>
+        `;
         
         const renderers = {
             match: () => this._renderMatchFingerprint(configDiv),

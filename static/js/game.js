@@ -48,32 +48,36 @@ window.t = t;
 const GameState = {
     STORAGE_KEY: 'redteam_game_state',
     
-    // Use constants for defaults
-    defaults: {
-        phase: 'idle',
-        level: GAME_CONFIG.INITIAL.LEVEL,
-        dollars: GAME_CONFIG.INITIAL.DOLLARS,
-        cryptoBalance: GAME_CONFIG.INITIAL.CRYPTO,
-        cryptoType: null,
-        heat: GAME_CONFIG.INITIAL.HEAT,
-        inventory: [],
-        // Phase 1
-        selectedScheme: null,
-        hasTorConnection: false,
-        hasPgpKey: false,
-        // Phase 2
-        cardTestPassed: false,
-        velocityScore: 0,
-        // Phase 3
-        proxyType: null,
-        fingerprintStrategy: null,
-        fraudMethod: null,
-        // Stats
-        roundsPlayed: 0,
-        roundsWon: 0,
-        totalEarnings: 0,
-        totalLosses: 0,
-        language: 'en',
+    /**
+     * Get fresh defaults (deep cloned to avoid reference issues)
+     * @returns {object} Fresh default state
+     */
+    getDefaults() {
+        return {
+            phase: 'idle',
+            level: GAME_CONFIG.INITIAL.LEVEL,
+            dollars: GAME_CONFIG.INITIAL.DOLLARS,
+            cryptoBalance: GAME_CONFIG.INITIAL.CRYPTO,
+            cryptoType: null,
+            heat: GAME_CONFIG.INITIAL.HEAT,
+            inventory: [], // Fresh array each time
+            // Phase 1
+            selectedScheme: null,
+            hasTorConnection: false,
+            // Phase 2
+            cardTestPassed: false,
+            velocityScore: 0,
+            // Phase 3
+            proxyType: null,
+            fingerprintStrategy: null,
+            fraudMethod: null,
+            // Stats (persistent across rounds)
+            roundsPlayed: 0,
+            roundsWon: 0,
+            totalEarnings: 0,
+            totalLosses: 0,
+            language: 'en',
+        };
     },
     
     state: null,
@@ -86,9 +90,34 @@ const GameState = {
         this.load();
         this.updateUI();
         
+        // Check level on init (in case totalEarnings changed externally)
+        this._syncLevelWithEarnings();
+        
         // Show continue button if game exists
         const hasSavedGame = this.state.phase !== 'idle' || this.state.roundsPlayed > 0;
         document.getElementById('continue-btn')?.classList.toggle('hidden', !hasSavedGame);
+    },
+    
+    /**
+     * Ensure level matches totalEarnings (fixes level up bug)
+     */
+    _syncLevelWithEarnings() {
+        const earnings = this.state.totalEarnings || 0;
+        const levelOrder = GAME_CONFIG.LEVEL_ORDER;
+        let correctLevel = 'script_kiddie';
+        
+        // Find highest level player has earned (iterate in order)
+        for (const levelId of levelOrder) {
+            const threshold = GAME_CONFIG.LEVELS[levelId].threshold;
+            if (earnings >= threshold) {
+                correctLevel = levelId;
+            }
+        }
+        
+        if (this.state.level !== correctLevel) {
+            this.state.level = correctLevel;
+            this.save();
+        }
     },
     
     /**
@@ -96,6 +125,8 @@ const GameState = {
      */
     load() {
         const saved = localStorage.getItem(this.STORAGE_KEY);
+        const defaults = this.getDefaults();
+        
         if (saved) {
             try {
                 const parsed = JSON.parse(saved);
@@ -106,13 +137,19 @@ const GameState = {
                     delete parsed.credits;
                 }
                 
-                this.state = { ...this.defaults, ...parsed };
+                // Merge with defaults, ensuring arrays are fresh
+                this.state = { 
+                    ...defaults, 
+                    ...parsed,
+                    // Ensure inventory is always an array
+                    inventory: Array.isArray(parsed.inventory) ? [...parsed.inventory] : []
+                };
             } catch (e) {
                 console.error('Failed to load game state:', e);
-                this.state = { ...this.defaults };
+                this.state = defaults;
             }
         } else {
-            this.state = { ...this.defaults };
+            this.state = defaults;
         }
         
         // Ensure dollars is a valid number
@@ -131,15 +168,45 @@ const GameState = {
     },
     
     /**
-     * Reset state to defaults (keeps language preference)
+     * Full reset for new game (clears everything except language)
      */
     reset() {
         const language = this.state?.language || 'en';
-        this.state = { 
-            ...this.defaults,
-            language,
-            startedAt: new Date().toISOString()
+        
+        // Clear localStorage first to ensure clean slate
+        localStorage.removeItem(this.STORAGE_KEY);
+        
+        // Get fresh defaults
+        this.state = this.getDefaults();
+        this.state.language = language;
+        this.state.startedAt = new Date().toISOString();
+        
+        this.save();
+    },
+    
+    /**
+     * Reset only round-specific state (keeps stats, dollars, level)
+     */
+    resetRound() {
+        // Keep persistent state
+        const persistent = {
+            language: this.state.language,
+            dollars: this.state.dollars,
+            level: this.state.level,
+            roundsPlayed: this.state.roundsPlayed,
+            roundsWon: this.state.roundsWon,
+            totalEarnings: this.state.totalEarnings,
+            totalLosses: this.state.totalLosses,
+            startedAt: this.state.startedAt
         };
+        
+        // Reset round-specific state
+        this.state = {
+            ...this.getDefaults(),
+            ...persistent,
+            phase: 'idle'
+        };
+        
         this.save();
     },
     
@@ -229,7 +296,7 @@ const GameState = {
     },
     
     /**
-     * Update inventory sidebar display
+     * Update inventory sidebar display with expiration info
      */
     updateInventoryDisplay() {
         const container = document.getElementById('inventory-sidebar');
@@ -243,7 +310,17 @@ const GameState = {
         
         container.innerHTML = inventory.map(item => {
             const name = t(`items.${item.id}.name`, item.name || item.id);
-            return `<div class="text-xs py-1 border-b border-terminal-dim/20">• ${name}</div>`;
+            const expiresIn = item.expiresIn;
+            let expirationText = '';
+            
+            if (expiresIn !== undefined && expiresIn > 0) {
+                const roundsText = t('common.rounds', 'rounds');
+                const expiresColor = expiresIn <= 2 ? 'text-terminal-danger' : 
+                                    expiresIn <= 3 ? 'text-terminal-warning' : 'text-terminal-dim';
+                expirationText = `<span class="${expiresColor} text-xs ml-1">(${expiresIn} ${roundsText})</span>`;
+            }
+            
+            return `<div class="text-xs py-1 border-b border-terminal-dim/20">• ${name}${expirationText}</div>`;
         }).join('');
     },
     
@@ -324,6 +401,13 @@ const GameState = {
     // ==========================================================================
     
     addToInventory(item) {
+        // Add expiration from config if not already set
+        if (item.expiresIn === undefined) {
+            const itemConfig = GAME_CONFIG.ITEMS[item.id];
+            if (itemConfig?.expiresIn) {
+                item.expiresIn = itemConfig.expiresIn;
+            }
+        }
         this.state.inventory.push(item);
         this.save();
         this.updateInventoryDisplay();
@@ -337,6 +421,33 @@ const GameState = {
     
     hasItem(itemId) {
         return this.state.inventory.some(i => i.id === itemId);
+    },
+    
+    /**
+     * Process item expiration at end of round
+     * Decrements expiresIn and removes expired items
+     * @returns {array} List of expired item names
+     */
+    processItemExpiration() {
+        const expiredItems = [];
+        
+        this.state.inventory = this.state.inventory.filter(item => {
+            if (item.expiresIn !== undefined) {
+                item.expiresIn--;
+                if (item.expiresIn <= 0) {
+                    expiredItems.push(t(`items.${item.id}.name`, item.name || item.id));
+                    return false; // Remove expired item
+                }
+            }
+            return true;
+        });
+        
+        if (expiredItems.length > 0) {
+            this.save();
+            this.updateInventoryDisplay();
+        }
+        
+        return expiredItems;
     }
 };
 
@@ -505,24 +616,18 @@ const GameEngine = {
     
     completeRound() {
         const earnings = this.calculateEarnings();
+        
+        // Add earnings and update stats
         GameState.addDollars(earnings);
         GameState.set('roundsPlayed', GameState.get('roundsPlayed') + 1);
         GameState.set('roundsWon', GameState.get('roundsWon') + 1);
         
-        // Reset round-specific state
-        const resetKeys = [
-            'heat', 'inventory', 'selectedScheme', 'hasTorConnection', 
-            'hasPgpKey', 'cryptoBalance', 'cardTestPassed', 'velocityScore',
-            'proxyType', 'fingerprintStrategy', 'fraudMethod'
-        ];
-        resetKeys.forEach(key => {
-            const defaultVal = key === 'inventory' ? [] : 
-                             (key === 'heat' || key === 'velocityScore' || key === 'cryptoBalance') ? 0 : 
-                             key === 'cardTestPassed' || key === 'hasTorConnection' || key === 'hasPgpKey' ? false : null;
-            GameState.set(key, defaultVal);
-        });
-        
+        // Check for level up before resetting
         this.checkLevelUp();
+        
+        // Reset only round-specific state (keeps dollars, level, stats)
+        GameState.resetRound();
+        
         Message.success(`${t('messages.round_complete', 'Round complete!')} +$${earnings}`);
         this.showPhase('idle');
     },
@@ -542,20 +647,30 @@ const GameEngine = {
     },
     
     checkLevelUp() {
-        const earnings = GameState.get('totalEarnings');
+        const earnings = GameState.get('totalEarnings') || 0;
         const levels = GAME_CONFIG.LEVELS;
+        const levelOrder = GAME_CONFIG.LEVEL_ORDER; // ['script_kiddie', 'intermediate', 'apt']
+        const currentLevel = GameState.get('level');
         let newLevel = 'script_kiddie';
         
-        // Find highest level earned
-        for (const [levelId, config] of Object.entries(levels)) {
-            if (earnings >= config.threshold) {
+        // Find highest level earned (iterate in proper order)
+        for (const levelId of levelOrder) {
+            const threshold = levels[levelId].threshold;
+            if (earnings >= threshold) {
                 newLevel = levelId;
             }
         }
         
-        if (newLevel !== GameState.get('level')) {
-            GameState.set('level', newLevel);
-            Message.success(`${t('messages.level_up', 'Level Up!')} ${levels[newLevel].display}`);
+        // Only show message if actually leveling up
+        if (newLevel !== currentLevel) {
+            const currentIdx = levelOrder.indexOf(currentLevel);
+            const newIdx = levelOrder.indexOf(newLevel);
+            
+            // Only level up, never down
+            if (newIdx > currentIdx) {
+                GameState.set('level', newLevel);
+                Message.success(`${t('messages.level_up', 'Level Up!')} ${levels[newLevel].display}`);
+            }
         }
     },
     

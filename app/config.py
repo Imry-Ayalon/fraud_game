@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     debug: bool = False
     
     # Script versioning - increment to bust browser cache
-    script_version: str = "20"
+    script_version: str = "21"
     
     # Server
     host: str = "0.0.0.0"

@@ -10,6 +10,34 @@
     "version": "v1.0",
     "system_online": "SYSTEM ONLINE"
   },
+  "instructions": {
+    "button": "Help",
+    "button_title": "How to Play",
+    "title": "❓ How to Play",
+    "objective_title": "🎯 Objective",
+    "objective": "Complete fraud schemes to earn money while avoiding detection. Balance risk vs reward - the higher the payout, the more heat you generate.",
+    "phases_title": "📋 Game Phases",
+    "phase1_title": "Reconnaissance",
+    "phase1_desc": "Connect to Tor, exchange crypto, and purchase tools from the dark web marketplace.",
+    "phase2_title": "Card Testing",
+    "phase2_desc": "Test stolen cards without triggering rate limiters. Watch the bucket - too many tests = bust!",
+    "phase3_title": "Evasion",
+    "phase3_desc": "Configure your digital fingerprint and proxy to avoid fraud detection systems.",
+    "phase4_title": "Cash Out",
+    "phase4_desc": "Convert your crypto to clean money through tumblers. Higher amounts = more scrutiny.",
+    "risk_title": "🔥 Risk System",
+    "risk_desc": "Every action adds heat. When heat reaches 100%, you get busted and lose money.",
+    "risk_safe": "Safe - proceed normally",
+    "risk_caution": "Caution - increased scrutiny",
+    "risk_high": "High Risk - consider aborting",
+    "risk_critical": "Critical - one wrong move = bust",
+    "tips_title": "💡 Tips",
+    "tip1": "Cheaper items expire faster - use them quickly!",
+    "tip2": "Fullz cost more but have higher success rates.",
+    "tip3": "Residential proxies cost more but add no heat.",
+    "tip4": "When heat is high, consider aborting to save your money.",
+    "close": "Got it!"
+  },
   "menu": {
     "new_game": "New Game",
     "continue": "Continue",
@@ -385,7 +413,9 @@
     "available_items": "Available Items",
     "requires": "Requires",
     "or": "or",
-    "recommended": "RECOMMENDED"
+    "recommended": "RECOMMENDED",
+    "success_rate": "success",
+    "rounds": "rounds"
   },
   "messages": {
     "not_enough_dollars": "Not enough dollars!",
@@ -463,7 +493,14 @@
     "unique_generator": "Fingerprint Generator",
     "unique_generator_desc": "Auto-generates unique but believable fingerprints per account",
     "persistent": "Persistent Identity",
-    "persistent_desc": "Maintains consistent fingerprint across all sessions. Builds trust score over time."
+    "persistent_desc": "Maintains consistent fingerprint across all sessions. Builds trust score over time.",
+    "headline_match": "🎭 Match Victim's Fingerprint",
+    "headline_blend": "🌐 Blend In With Common Users",
+    "headline_unique": "🎲 Generate Unique Identity",
+    "headline_consistent": "👤 Maintain Consistent Identity",
+    "configured": "Fingerprint configured!",
+    "what_is": "What is a Fingerprint?",
+    "definition": "A fingerprint is a combination of your internet identifiers: IP address, browser user-agent, screen resolution, timezone, installed fonts, etc."
   },
   "card_test": {
     "goal": "GOAL: Get 1 Approved Card",

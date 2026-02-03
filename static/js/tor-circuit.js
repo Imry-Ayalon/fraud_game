@@ -115,7 +115,23 @@ const TorCircuit = {
             document.getElementById('latency-value').textContent = totalLatency;
         }
         
+        // Enable bidirectional animation after connection established
+        await this._delay(500);
+        this._enableBidirectional();
+        
         return totalLatency;
+    },
+    
+    /**
+     * Enable bidirectional packet flow animation on all active lines
+     */
+    _enableBidirectional() {
+        for (let i = 1; i <= 4; i++) {
+            const line = document.getElementById(`tor-line-${i}`);
+            if (line && line.classList.contains('active')) {
+                line.classList.add('bidirectional');
+            }
+        }
     },
     
     _delay(ms) {
@@ -291,56 +307,9 @@ const ReconPhase = {
     },
     
     _showAfterTor() {
-        document.getElementById('pgp-section')?.classList.remove('hidden');
-        
-        if (GameState.get('hasPgpKey')) {
-            this._showAfterPGP();
-        }
-    },
-    
-    // ==========================================================================
-    // PGP KEY GENERATION
-    // ==========================================================================
-    
-    async generatePGP() {
-        const btn = document.getElementById('pgp-generate-btn');
-        if (btn) btn.disabled = true;
-        
-        const publicKey = this._generateFakeKey(20);
-        
-        const keysEl = document.getElementById('pgp-keys');
-        if (keysEl) {
-            keysEl.innerHTML = `
-                <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-3 text-sm">
-                    <div class="font-bold text-terminal-accent mb-2">🔐 ${t('recon.pgp.why', 'Why PGP Keys?')}</div>
-                    <p class="text-terminal-dim text-xs leading-relaxed">
-                        ${t('recon.pgp.explanation', 'PGP creates a key pair for secure communication. Your public key lets sellers encrypt messages to you. Only your private key can decrypt them.')}
-                    </p>
-                </div>
-                <div class="bg-black/50 p-3 rounded mb-2">
-                    <div class="text-xs text-terminal-dim mb-1">${t('recon.pgp.public_key', 'Public Key')}:</div>
-                    <div class="text-terminal-text break-all font-mono text-xs">PGP: ${publicKey.substring(0, 16)}...</div>
-                </div>
-                <div class="text-xs text-terminal-dim mt-2">
-                    ✓ ${t('recon.pgp.generated_msg', 'Keys generated for this session.')}
-                </div>
-            `;
-        }
-        
-        GameState.set('hasPgpKey', true);
-        GameState.set('pgpPublicKey', publicKey);
-        
-        if (btn) btn.textContent = t('recon.pgp.generated', 'Generated') + ' ✓';
-        
-        this._showAfterPGP();
-    },
-    
-    _generateFakeKey(length) {
-        const chars = '0123456789ABCDEF';
-        return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-    },
-    
-    _showAfterPGP() {
+        // Skip PGP section - go directly to crypto exchange
+        // (Modern browsers handle encryption automatically)
+        document.getElementById('pgp-section')?.classList.add('hidden');
         document.getElementById('crypto-section')?.classList.remove('hidden');
         
         if (GameState.get('cryptoBalance') > 0) {
@@ -509,18 +478,31 @@ const ReconPhase = {
         const heatClass = this._getHeatClass(item.heat);
         const needsHighlight = (isRequired && !alreadyOwned) || (isRequiredOneOf && !hasOneOfAlready && !alreadyOwned);
         
+        // Show success rate for pick-one items (carding)
+        const successRate = item.successRate ? Math.round(item.successRate * 100) : null;
+        const successRateHtml = (isRequiredOneOf && successRate) 
+            ? `<span class="text-xs text-green-400 ml-2">${successRate}% ${t('common.success_rate', 'success')}</span>` 
+            : '';
+        
+        // Show expiration info
+        const expiresIn = item.expiresIn;
+        const expirationHtml = expiresIn 
+            ? `<span class="text-xs text-terminal-dim ml-2">(${expiresIn} ${t('common.rounds', 'rounds')})</span>` 
+            : '';
+        
         return `
             <div class="marketplace-item ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${needsHighlight ? 'border-terminal-warning/50' : ''}" 
                  ${disabled ? '' : `onclick="ReconPhase.purchaseItem('${item.id}')"`}>
                 <div class="flex justify-between items-start mb-2">
-                    <span class="font-bold text-sm">${t(`items.${item.id}.name`, item.id)}</span>
+                    <span class="font-bold text-sm">${t(`items.${item.id}.name`, item.id)}${successRateHtml}</span>
                     ${badge}
                 </div>
-                <p class="text-xs text-terminal-dim mb-3">${t(`items.${item.id}.desc`, '')}</p>
+                <p class="text-xs text-terminal-dim mb-2">${t(`items.${item.id}.desc`, '')}</p>
                 <div class="flex justify-between items-center gap-2">
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
                         <span class="text-terminal-accent font-bold">${item.cost} ${state.cryptoType}</span>
                         <span class="heat-indicator ${heatClass} text-xs">+${item.heat}% ${t('common.risk', 'risk')}</span>
+                        ${expirationHtml}
                     </div>
                     ${locked ? `<span class="text-xs text-terminal-dim">🔒 L${itemLevelIdx + 1}</span>` : ''}
                     ${alreadyOwned ? `<span class="text-xs text-green-400">✓ ${t('common.owned', 'Owned')}</span>` : ''}

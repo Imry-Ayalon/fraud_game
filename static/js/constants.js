@@ -49,16 +49,48 @@ const GAME_CONFIG = {
         persistent: { cost: 150, riskMod: 0.8 }
     },
     
-    // Marketplace items
+    // Marketplace items with expiration (rounds until expired) and success rates
     ITEMS: {
-        dump_list: { cost: 10, heat: 90, level: 'script_kiddie' },
-        fullz_packet: { cost: 50, heat: 40, level: 'script_kiddie' },
-        cc_cvv: { cost: 30, heat: 25, level: 'script_kiddie' },
-        stealer_logs: { cost: 200, heat: 10, level: 'intermediate' },
-        rdp_access: { cost: 80, heat: 15, level: 'intermediate' },
-        kyc_pack: { cost: 150, heat: 35, level: 'apt' },
-        otp_bot: { cost: 10, heat: 60, level: 'intermediate', perUse: true },
-        method_pdf: { cost: 40, heat: 0, level: 'script_kiddie' }
+        dump_list: { 
+            cost: 10, heat: 90, level: 'script_kiddie', 
+            expiresIn: 2, successRate: 0.3,
+            desc: 'Public breach data - often already flagged'
+        },
+        fullz_packet: { 
+            cost: 50, heat: 40, level: 'script_kiddie', 
+            expiresIn: 4, successRate: 0.7,
+            desc: 'Full identity - higher success rate'
+        },
+        cc_cvv: { 
+            cost: 30, heat: 25, level: 'script_kiddie', 
+            expiresIn: 3, successRate: 0.5,
+            desc: 'Card + CVV - moderate success rate'
+        },
+        stealer_logs: { 
+            cost: 200, heat: 10, level: 'intermediate', 
+            expiresIn: 5, successRate: 0.85,
+            desc: 'Session cookies - bypasses 2FA'
+        },
+        rdp_access: { 
+            cost: 80, heat: 15, level: 'intermediate', 
+            expiresIn: 4, successRate: 0.75,
+            desc: 'Remote desktop - clean IP'
+        },
+        kyc_pack: { 
+            cost: 150, heat: 35, level: 'apt', 
+            expiresIn: 6, successRate: 0.9,
+            desc: 'ID + selfie - unlocks frozen accounts'
+        },
+        otp_bot: { 
+            cost: 10, heat: 60, level: 'intermediate', 
+            perUse: true, expiresIn: 2, successRate: 0.6,
+            desc: 'Automated 2FA bypass - high risk'
+        },
+        method_pdf: { 
+            cost: 40, heat: 0, level: 'script_kiddie', 
+            expiresIn: 10, successRate: 1.0,
+            desc: 'Guide document - never expires quickly'
+        }
     },
     
     // Scheme configurations
