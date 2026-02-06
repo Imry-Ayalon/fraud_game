@@ -1,0 +1,534 @@
+{
+  "meta": {
+    "language": "en",
+    "direction": "ltr",
+    "name": "English"
+  },
+  "app": {
+    "title": "Red Team: Financial Defense",
+    "subtitle": "Global Cyber Defense Alliance Training Simulation",
+    "version": "v1.0",
+    "system_online": "SYSTEM ONLINE"
+  },
+  "instructions": {
+    "button": "Help",
+    "button_title": "How to Play",
+    "title": "❓ How to Play",
+    "objective_title": "🎯 Objective",
+    "objective": "Complete fraud schemes to earn money while avoiding detection. Balance risk vs reward - the higher the payout, the more heat you generate.",
+    "phases_title": "📋 Game Phases",
+    "phase1_title": "Reconnaissance",
+    "phase1_desc": "Connect to Tor, exchange crypto, and purchase tools from the dark web marketplace.",
+    "phase2_title": "Card Testing",
+    "phase2_desc": "Test stolen cards without triggering rate limiters. Watch the bucket - too many tests = bust!",
+    "phase3_title": "Evasion",
+    "phase3_desc": "Configure your digital fingerprint and proxy to avoid fraud detection systems.",
+    "phase4_title": "Cash Out",
+    "phase4_desc": "Convert your crypto to clean money through tumblers. Higher amounts = more scrutiny.",
+    "risk_title": "🔥 Risk System",
+    "risk_desc": "Every action adds heat. When heat reaches 100%, you get busted and lose money.",
+    "risk_safe": "Safe - proceed normally",
+    "risk_caution": "Caution - increased scrutiny",
+    "risk_high": "High Risk - consider aborting",
+    "risk_critical": "Critical - one wrong move = bust",
+    "tips_title": "💡 Tips",
+    "tip1": "Cheaper items expire faster - use them quickly!",
+    "tip2": "Fullz cost more but have higher success rates.",
+    "tip3": "Datacenter proxies cost more but add no heat.",
+    "tip4": "When heat is high, consider aborting to save your money.",
+    "close": "Got it!"
+  },
+  "menu": {
+    "new_game": "New Game",
+    "continue": "Continue",
+    "settings": "Settings",
+    "language": "Language",
+    "about": "About",
+    "quit": "Quit"
+  },
+  "phases": {
+    "idle": "Ready",
+    "reconnaissance": "Reconnaissance",
+    "testing": "Testing",
+    "evasion": "Evasion",
+    "laundering": "Laundering",
+    "busted": "BUSTED",
+    "victory": "Victory"
+  },
+  "levels": {
+    "script_kiddie": "Script Kiddie",
+    "intermediate": "Intermediate",
+    "apt": "Advanced Persistent Threat"
+  },
+  "heat_meter": {
+    "title": "Risk Meter",
+    "cold": "Cold",
+    "warm": "Warm",
+    "hot": "Hot",
+    "critical": "CRITICAL",
+    "busted": "BUSTED",
+    "velocity": "Velocity",
+    "geolocation": "Geolocation",
+    "device": "Device",
+    "behavior": "Behavior",
+    "global": "Global Heat"
+  },
+  "recon": {
+    "title": "Phase 1: Reconnaissance",
+    "subtitle": "Access the Dark Web and acquire intelligence",
+    "tor": {
+      "title": "Tor Connection",
+      "connecting": "Establishing secure connection...",
+      "guard_node": "Guard Node",
+      "middle_node": "Middle Node",
+      "exit_node": "Exit Node",
+      "connected": "Connection Established",
+      "latency": "Latency",
+      "patience": "Patience"
+    },
+    "pgp": {
+      "title": "PGP Key Setup",
+      "generate": "Generate Key Pair",
+      "public_key": "Public Key",
+      "private_key": "Private Key (KEEP SECRET)",
+      "warning": "If you lose your private key, you lose access to your wallet!",
+      "generated": "Keys Generated Successfully"
+    },
+    "crypto": {
+      "title": "Currency Exchange",
+      "credits": "Credits",
+      "btc": "Bitcoin (BTC)",
+      "btc_desc": "Traceable on blockchain - +15 Heat",
+      "xmr": "Monero (XMR)",
+      "xmr_desc": "Privacy coin - 10% fee, 0 Heat",
+      "exchange": "Exchange",
+      "balance": "Crypto Balance",
+      "your_balance": "Your Crypto Balance",
+      "crypto_only": "Dark Web only accepts cryptocurrency! Exchange your dollars first."
+    },
+    "marketplace": {
+      "title": "Dark Web Marketplace",
+      "items": "Available Items",
+      "cost": "Cost",
+      "heat": "Heat Risk",
+      "level_req": "Level Required",
+      "purchase": "Purchase",
+      "inventory": "Inventory",
+      "empty": "Empty"
+    }
+  },
+  "testing": {
+    "title": "Phase 2: Testing",
+    "subtitle": "Validate credentials without triggering alarms",
+    "velocity": {
+      "title": "Velocity Check",
+      "bucket": "Traffic Bucket",
+      "fill_rate": "Fill Rate",
+      "drain_rate": "Drain Rate",
+      "overflow": "OVERFLOW - IP BANNED",
+      "safe": "Safe",
+      "strategy": "Strategy: Low and Slow"
+    },
+    "cards": {
+      "title": "Card Testing",
+      "test_amount": "Test Amount: $1.00",
+      "approved": "Approved",
+      "soft_decline": "Soft Decline",
+      "hard_decline": "Hard Decline - Account Locked",
+      "consecutive": "Consecutive Declines"
+    },
+    "biometrics": {
+      "title": "Behavioral Biometrics",
+      "mouse": "Mouse Movement",
+      "keyboard": "Keystroke Dynamics",
+      "bot_detected": "BOT DETECTED",
+      "human_verified": "Human Verified",
+      "tip": "Move naturally - straight lines and instant typing expose bots"
+    }
+  },
+  "evasion": {
+    "title": "Phase 3: Evasion",
+    "subtitle": "Configure your digital fingerprint to avoid detection",
+    "select_method_first": "Select a fraud method first to see fingerprint options.",
+    "fingerprint": {
+      "title": "Device Fingerprint Strategy",
+      "ip_geo": "IP Geolocation",
+      "user_agent": "User Agent",
+      "canvas": "Canvas Hash",
+      "timezone": "Timezone",
+      "mismatch": "MISMATCH DETECTED",
+      "match": "Match"
+    },
+    "proxy": {
+      "title": "Proxy Selection",
+      "datacenter": "Datacenter Proxy",
+      "datacenter_desc": "Expensive ($200), Low Detection Risk",
+      "residential": "Residential Proxy",
+      "residential_desc": "Cheap ($10), High Detection Risk",
+      "geo_hop": "WARNING: Geo-Hopping Detected",
+      "configured": "proxy configured!",
+      "explanation": "A datacenter proxy uses commercial server IPs - expensive but low detection risk. A residential proxy uses home IPs - cheap but often flagged by fraud detection systems."
+    },
+    "cookies": {
+      "title": "Session Import",
+      "import": "Import Cookies",
+      "ttl": "Time to Live",
+      "expired": "EXPIRED - Session Invalid",
+      "bypasses": "Bypasses 2FA"
+    }
+  },
+  "laundering": {
+    "title": "Phase 4: Laundering",
+    "subtitle": "Convert access to currency",
+    "checkout": {
+      "title": "Final Checkout",
+      "amount": "Amount",
+      "risk_score": "Risk Score",
+      "approved": "TRANSACTION APPROVED",
+      "manual_review": "MANUAL REVIEW - Wait or Cancel?",
+      "declined": "TRANSACTION DECLINED"
+    },
+    "refund": {
+      "title": "Refund Fraud",
+      "claim": "File Claim",
+      "empty_box": "Empty Box",
+      "not_arrived": "Did Not Arrive",
+      "approved": "Refund Approved",
+      "denied": "Claim Denied - Policy Abuse Flagged"
+    },
+    "grey_market": {
+      "title": "Grey Market",
+      "sell": "Sell Item",
+      "haircut": "Haircut",
+      "original": "Original Value",
+      "final": "Final Value",
+      "lesson": "The inefficiency of crime"
+    },
+    "tumbler": {
+      "title": "Crypto Tumbler",
+      "route": "Route Through Mixer",
+      "nodes": "Nodes",
+      "fee": "Fee",
+      "taint": "Taint Score",
+      "clean": "Anonymized"
+    }
+  },
+  "economics": {
+    "credits": "Credits",
+    "crypto": "Crypto",
+    "investment": "Investment",
+    "earnings": "Earnings",
+    "profit": "Profit",
+    "loss": "Loss",
+    "roi": "ROI",
+    "bankrupt": "BANKRUPT"
+  },
+  "decisions": {
+    "sunk_cost": {
+      "title": "Critical Decision",
+      "heat_warning": "Heat at critical level!",
+      "abort": "Abort Mission",
+      "abort_desc": "Lose investment, keep remaining credits",
+      "push": "Push Forward",
+      "push_desc": "Risk everything for the payout",
+      "lesson": "The sunk cost fallacy - past investments shouldn't affect future decisions"
+    },
+    "manual_review": {
+      "wait": "Wait",
+      "wait_desc": "Risk detection while waiting",
+      "cancel": "Cancel",
+      "cancel_desc": "Lose potential payout"
+    }
+  },
+  "raid": {
+    "title": "DAWN RAID",
+    "message": "Law enforcement has seized all assets",
+    "game_over": "GAME OVER",
+    "probability": "This was inevitable - global heat exceeded safe levels"
+  },
+  "blueteam": {
+    "title": "Blue Team Debrief",
+    "subtitle": "Now switch sides - write the defense rules",
+    "instruction": "Based on how you were caught, write a rule to stop this attack:",
+    "template": "IF condition THEN action",
+    "example": "IF IP_Country != Bill_Country THEN Block_Transaction",
+    "submit": "Submit Rule",
+    "lesson": "Now you understand both sides of the game"
+  },
+  "items": {
+    "dump_list": {
+      "name": "Dump List",
+      "desc": "Public Breach Data (Email:Pass). Already flagged by defenders."
+    },
+    "fullz_packet": {
+      "name": "Fullz Packet",
+      "desc": "Name + SSN + DOB + Mother's Maiden Name. Used for identity theft."
+    },
+    "cc_cvv": {
+      "name": "CC w/ CVV",
+      "desc": "Credit Card PAN + CVV. Heavily monitored by velocity algorithms."
+    },
+    "stealer_logs": {
+      "name": "Stealer Logs",
+      "desc": "Session Cookies + Saved Passwords. Bypasses 2FA. Most valuable."
+    },
+    "rdp_access": {
+      "name": "RDP Access",
+      "desc": "Remote Desktop to hacked corporate PC. Clean corporate IP address."
+    },
+    "kyc_pack": {
+      "name": "KYC Pack",
+      "desc": "Photo of ID + Selfie holding ID. Unlocks frozen accounts."
+    },
+    "otp_bot": {
+      "name": "OTP Bot",
+      "desc": "Automated call service to steal 2FA codes. Extreme risk."
+    },
+    "method_pdf": {
+      "name": "Method PDF",
+      "desc": "Guide: How to cash out. Old methods are patched, private ones work."
+    },
+    "store_guide": {
+      "name": "Store Guide",
+      "desc": "DIY guide for setting up a fake storefront. Cheap but leaves digital traces."
+    },
+    "store_template": {
+      "name": "Store Template",
+      "desc": "Pre-built professional storefront with payment processing. Expensive but looks legitimate."
+    }
+  },
+  "messages": {
+    "welcome": "Welcome, Agent. Your mission: test the financial system's defenses.",
+    "round_started": "Round started. Establish your Tor connection to begin.",
+    "tor_connected": "Secure connection established through Tor network.",
+    "pgp_generated": "PGP keys generated. Guard your private key carefully.",
+    "item_purchased": "Item acquired. Check your inventory.",
+    "heat_warning": "Warning: Heat rising. Consider slowing down.",
+    "heat_critical": "CRITICAL: Heat at dangerous levels!",
+    "busted": "BUSTED! You've been detected.",
+    "round_complete": "Round complete!",
+    "level_up": "Level Up!",
+    "not_enough_dollars": "Not enough dollars!",
+    "not_enough_crypto": "Not enough crypto!",
+    "purchased": "Purchased",
+    "exchanged": "Exchanged",
+    "reason": "Reason",
+    "lost": "Lost",
+    "requires_level": "Requires level",
+    "need": "Need",
+    "missing": "Missing",
+    "items_expired": "Items expired"
+  },
+  "buttons": {
+    "start": "Start",
+    "continue": "Continue",
+    "abort": "Abort",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "next": "Next",
+    "back": "Back",
+    "retry": "Try Again"
+  },
+  "theme_selector": {
+    "choose": "Choose Your Experience",
+    "hacker": {
+      "name": "Hacker Mode",
+      "desc": "Classic terminal aesthetic with green phosphor glow"
+    },
+    "kpop": {
+      "name": "K-Pop Idol",
+      "desc": "Sparkly anime vibes with pink & purple magic"
+    },
+    "corporate": {
+      "name": "Corporate Pro",
+      "desc": "Clean professional look for serious analysts"
+    }
+  },
+  "schemes": {
+    "choose_title": "Choose Your Scheme",
+    "choose_warning": "Choose wisely - this decision is permanent!",
+    "choose_desc": "Each method has different risk levels, payouts, and required tools. Your choice determines what items you'll need to buy on the Dark Web.",
+    "risk": "Risk",
+    "payout": "Payout",
+    "requires": "Requires",
+    "risk_low": "Low",
+    "risk_medium": "Medium",
+    "risk_high": "High",
+    "risk_very_low": "Very Low",
+    "payout_low": "$ Low",
+    "payout_medium": "$$ Medium",
+    "payout_high": "$$$ High",
+    "ato": {
+      "name": "Account Takeover",
+      "short": "ATO",
+      "desc": "Login with stolen credentials to drain bank accounts and crypto wallets",
+      "fingerprint_tip": "For ATO, you MUST match the victim's device fingerprint. You have their stealer logs with browser data.",
+      "requires": "Stealer Logs, RDP Access"
+    },
+    "carding": {
+      "name": "Carding",
+      "short": "Carding",
+      "desc": "Use stolen cards to buy gift cards, electronics, and resell for cash",
+      "fingerprint_tip": "For carding, blend in with common fingerprints or rapidly change fingerprint to avoid pattern detection. If you have Fullz, you can also mimic the victim's fingerprint.",
+      "requires": "CC/CVV, Fullz"
+    },
+    "refund": {
+      "name": "Refund Fraud",
+      "short": "Refund",
+      "desc": "Buy items with stolen cards, claim not received, keep both the item and the refund",
+      "fingerprint_tip": "For refund fraud, use a believable common fingerprint. You're pretending to be a real customer.",
+      "requires": "CC/CVV or Fullz"
+    },
+    "fake_store": {
+      "name": "Fake Store",
+      "short": "Fake Store",
+      "desc": "Set up a fake online store, take real orders, fulfill with stolen cards and pocket the difference",
+      "fingerprint_tip": "For fake store fraud, blend in as a normal shopper. The victim is the real customer placing the order.",
+      "requires": "CC/CVV + Store Guide or Template"
+    },
+    "promo": {
+      "name": "Promo Abuse",
+      "short": "Promo",
+      "desc": "Farm sign-up bonuses with multiple fake accounts",
+      "fingerprint_tip": "For promo abuse, each account needs a UNIQUE fingerprint. Same fingerprint = linked accounts = banned.",
+      "requires": "OTP Bot"
+    },
+    "synthetic": {
+      "name": "Synthetic Identity",
+      "short": "Synthetic",
+      "desc": "Build fake identity, open credit lines, max out and disappear",
+      "fingerprint_tip": "For synthetic identity, maintain a CONSISTENT fingerprint over time. You're building a fake person's history.",
+      "requires": "KYC Pack, Fullz"
+    }
+  },
+  "tor": {
+    "why_3_nodes": "Why 3 Nodes?",
+    "explanation": "Tor uses 3 relay nodes for anonymity. Each node only knows the previous and next hop:",
+    "guard_knows": "Knows YOU but not the destination",
+    "middle_knows": "Knows neither you nor destination",
+    "exit_knows": "Knows destination but not YOU",
+    "conclusion": "This way, no single node can connect your identity to your activity!",
+    "you": "You",
+    "dark_web": "Dark Web"
+  },
+  "common": {
+    "optional": "OPTIONAL",
+    "required": "REQUIRED",
+    "pick_one": "PICK ONE",
+    "owned": "Owned",
+    "risk": "risk",
+    "next": "Next",
+    "next_phase": "Next Phase",
+    "tip": "Tip",
+    "safe": "Safe",
+    "danger": "Danger",
+    "warning": "Warning",
+    "base_heat": "Base Heat",
+    "chance_of_detection": "chance of detection",
+    "proxy_status": "Proxy Status",
+    "start": "Start",
+    "confirm": "Confirm",
+    "available_items": "Available Items",
+    "requires": "Requires",
+    "or": "or",
+    "recommended": "RECOMMENDED",
+    "success_rate": "success",
+    "rounds": "rounds"
+  },
+  "rate_limiter": {
+    "title": "Rate Limiter",
+    "explanation": "Banks use 'Leaky Bucket' algorithms to detect rapid fraudulent attempts.",
+    "each_test": "Each card test fills the bucket",
+    "drains": "The bucket slowly drains over time",
+    "overflow_warning": "If it overflows (100%) = your IP gets",
+    "banned": "BANNED",
+    "bucket_level": "Bucket Level",
+    "fill_rate": "Fill Rate",
+    "drain_rate": "Drain Rate",
+    "per_req": "req",
+    "per_sec": "sec",
+    "safe": "Safe",
+    "critical": "Critical!",
+    "overflow": "OVERFLOW - IP BANNED",
+    "strategy_title": "Low and Slow Strategy",
+    "strategy_desc": "Real fraudsters wait between card tests. Space your tests apart!",
+    "level": "Level",
+    "each_test_adds": "Each card test adds +10%",
+    "drains_slowly": "Drains slowly over time",
+    "tip": "Wait between tests to let the bucket drain!"
+  },
+  "card_test": {
+    "goal": "GOAL: Test Cards for Cash Out",
+    "goal_desc": "Each approved card can be used once during cash out. Test more for extra attempts!",
+    "test_transaction": "Test Transaction",
+    "card_verified": "CARD VERIFIED - Test more or proceed!",
+    "click_to_test": "Click below to test a card",
+    "test_card": "Test Card",
+    "test_another": "Test Another Card",
+    "consecutive_declines": "Consecutive Declines",
+    "busted": "BUSTED",
+    "approved_valid": "APPROVED - Added to inventory!",
+    "soft_decline_retry": "Soft Decline - Try again!",
+    "hard_decline_flagged": "HARD DECLINE - Card flagged!",
+    "cards_ready": "card(s) ready for cash out",
+    "cards_hint": "More cards = more cashout attempts. Switch cards to reduce heat!"
+  },
+  "cashout": {
+    "title": "Phase 4: Cash Out",
+    "subtitle": "Convert your access into real money",
+    "checkout_title": "Gift Card Purchase",
+    "gift_card": "Gift Card",
+    "complete_round": "Complete Round",
+    "cash_out_more": "Cash Out More",
+    "approved_after_review": "APPROVED (after review)",
+    "detected": "DETECTED!",
+    "manual_reviewer_flagged": "Manual reviewer flagged the transaction. Account locked.",
+    "order_cancelled": "Order cancelled. No payout, but you're safe.",
+    "try_smaller": "Try a smaller amount next time.",
+    "risk_preview": "Estimated Detection Risk",
+    "chance_detection": "chance of detection",
+    "dangerous": "DANGEROUS!",
+    "consider_lower": "Consider lower amount",
+    "select_card": "Select a Card for This Transaction",
+    "select_card_first": "Select a Card First",
+    "switch_hint": "Switching to a different card reduces heat by",
+    "fresh": "Fresh",
+    "switched_card": "Switched card!",
+    "cards_left": "cards left",
+    "no_cards": "No Tested Cards!",
+    "no_cards_desc": "You have no tested cards left. Complete round with current earnings.",
+    "try_another_card": "Try Another Card",
+    "no_more_cards": "No more cards available.",
+    "to_payout": "to your payout",
+    "lucky": "Lucky!",
+    "gift_card_code": "Gift card code",
+    "approved": "APPROVED!",
+    "declined": "DECLINED",
+    "manual_review": "MANUAL REVIEW",
+    "flagged_for_review": "Order flagged for human review.",
+    "transaction_blocked": "Transaction blocked. Card burned.",
+    "wait_risky": "Wait (Risky)",
+    "cancel_safe": "Cancel (Safe)"
+  },
+  "fingerprint": {
+    "match_victim": "Clone Victim's Fingerprint",
+    "match_victim_desc": "Uses stealer logs data. IP, timezone, browser must all match.",
+    "common": "Common Fingerprint",
+    "common_desc": "Windows 11 + Chrome + US East Coast. Blend in with millions of users.",
+    "rotating": "Rapidly Rotating",
+    "rotating_desc": "New fingerprint every transaction. Hard to build a profile on you.",
+    "unique_generator": "Fingerprint Generator",
+    "unique_generator_desc": "Auto-generates unique but believable fingerprints per account",
+    "persistent": "Persistent Fingerprint",
+    "persistent_desc": "Maintains consistent fingerprint across all sessions. Builds trust score over time.",
+    "headline_match": "🎭 Match Victim's Fingerprint",
+    "headline_blend": "🌐 Blend In With Common Users",
+    "headline_unique": "🎲 Generate Unique Fingerprint",
+    "headline_consistent": "👤 Maintain Consistent Fingerprint",
+    "victim_fp": "Victim's Fingerprint",
+    "victim_fp_desc": "Uses fullz data to mimic the cardholder's digital fingerprint. Moderate cost & risk.",
+    "configured": "Fingerprint configured!",
+    "what_is": "What is a Fingerprint?",
+    "definition": "A fingerprint is a combination of your internet identifiers: IP address, browser user-agent, screen resolution, timezone, installed fonts, etc."
+  }
+}

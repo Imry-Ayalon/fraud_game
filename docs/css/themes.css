@@ -1,0 +1,640 @@
+/* Theme System for Red Team: Financial Defense */
+
+/* ============================================
+   THEME 1: HACKER/CODE (Default)
+   ============================================ */
+[data-theme="hacker"] {
+    --theme-bg: #0a0a0a;
+    --theme-bg-secondary: #111111;
+    --theme-text: #00ff00;
+    --theme-text-dim: #005500;
+    --theme-text-bright: #00ff88;
+    --theme-accent: #00aaff;
+    --theme-warning: #ffaa00;
+    --theme-danger: #ff4444;
+    --theme-success: #00ff00;
+    --theme-border: rgba(0, 255, 0, 0.3);
+    --theme-glow: 0 0 10px rgba(0, 255, 0, 0.5);
+    --theme-font: 'JetBrains Mono', 'Courier New', monospace;
+    --theme-header-bg: rgba(0, 85, 0, 0.2);
+    --theme-card-bg: rgba(0, 30, 0, 0.3);
+    --theme-button-hover: #00ff00;
+    --theme-button-text-hover: #000000;
+}
+
+/* ============================================
+   THEME 2: K-POP/ANIME
+   ============================================ */
+[data-theme="kpop"] {
+    --theme-bg: #1a0a1f;
+    --theme-bg-secondary: #2d1235;
+    --theme-text: #ff69b4;
+    --theme-text-dim: #9932cc;
+    --theme-text-bright: #ff1493;
+    --theme-accent: #00ffff;
+    --theme-warning: #ffd700;
+    --theme-danger: #ff4757;
+    --theme-success: #7bed9f;
+    --theme-border: rgba(255, 105, 180, 0.3);
+    --theme-glow: 0 0 15px rgba(255, 105, 180, 0.6);
+    --theme-font: 'Quicksand', 'Comic Sans MS', sans-serif;
+    --theme-header-bg: linear-gradient(135deg, rgba(255, 105, 180, 0.2), rgba(138, 43, 226, 0.2));
+    --theme-card-bg: rgba(255, 105, 180, 0.1);
+    --theme-button-hover: linear-gradient(135deg, #ff69b4, #9932cc);
+    --theme-button-text-hover: #ffffff;
+}
+
+/* K-pop specific decorations */
+[data-theme="kpop"] .theme-decoration::before {
+    content: '✨';
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    font-size: 20px;
+    animation: sparkle 1.5s ease-in-out infinite;
+}
+
+[data-theme="kpop"] .theme-decoration::after {
+    content: '💖';
+    position: absolute;
+    bottom: -10px;
+    left: -10px;
+    font-size: 16px;
+    animation: float 2s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+    0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    50% { opacity: 0.5; transform: scale(1.2) rotate(180deg); }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+/* ============================================
+   THEME 3: CORPORATE PROFESSIONAL
+   ============================================ */
+[data-theme="corporate"] {
+    --theme-bg: #f5f7fa;
+    --theme-bg-secondary: #ffffff;
+    --theme-text: #2d3748;
+    --theme-text-dim: #718096;
+    --theme-text-bright: #1a202c;
+    --theme-accent: #3182ce;
+    --theme-warning: #dd6b20;
+    --theme-danger: #e53e3e;
+    --theme-success: #38a169;
+    --theme-border: rgba(45, 55, 72, 0.2);
+    --theme-glow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --theme-font: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --theme-header-bg: #ffffff;
+    --theme-card-bg: #ffffff;
+    --theme-button-hover: #3182ce;
+    --theme-button-text-hover: #ffffff;
+}
+
+/* Corporate specific - clean shadows and borders */
+[data-theme="corporate"] .terminal-window {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+}
+
+[data-theme="corporate"] .terminal-header {
+    border-bottom: 1px solid var(--theme-border);
+    background: var(--theme-header-bg);
+}
+
+/* ============================================
+   BASE THEME APPLICATION
+   ============================================ */
+body {
+    background-color: var(--theme-bg) !important;
+    color: var(--theme-text);
+    font-family: var(--theme-font);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Override Tailwind terminal colors with theme colors */
+.text-terminal-text { color: var(--theme-text) !important; }
+.text-terminal-dim { color: var(--theme-text-dim) !important; }
+.text-terminal-bright { color: var(--theme-text-bright) !important; }
+.text-terminal-accent { color: var(--theme-accent) !important; }
+.text-terminal-warning { color: var(--theme-warning) !important; }
+.text-terminal-danger { color: var(--theme-danger) !important; }
+
+.bg-terminal-bg { background-color: var(--theme-bg) !important; }
+.bg-terminal-text { background-color: var(--theme-text) !important; }
+.bg-terminal-accent { background-color: var(--theme-accent) !important; }
+
+.border-terminal-text { border-color: var(--theme-text) !important; }
+.border-terminal-dim { border-color: var(--theme-text-dim) !important; }
+.border-terminal-accent { border-color: var(--theme-accent) !important; }
+.border-terminal-warning { border-color: var(--theme-warning) !important; }
+.border-terminal-danger { border-color: var(--theme-danger) !important; }
+
+/* Background with opacity overrides */
+[class*="bg-terminal-accent/"] { background-color: color-mix(in srgb, var(--theme-accent) 10%, transparent) !important; }
+[class*="bg-terminal-text/"] { background-color: color-mix(in srgb, var(--theme-text) 10%, transparent) !important; }
+[class*="bg-terminal-dim/"] { background-color: color-mix(in srgb, var(--theme-text-dim) 20%, transparent) !important; }
+[class*="bg-terminal-warning/"] { background-color: color-mix(in srgb, var(--theme-warning) 10%, transparent) !important; }
+[class*="bg-terminal-danger/"] { background-color: color-mix(in srgb, var(--theme-danger) 10%, transparent) !important; }
+
+/* Border with opacity overrides */
+[class*="border-terminal-dim/"] { border-color: color-mix(in srgb, var(--theme-text-dim) 30%, transparent) !important; }
+[class*="border-terminal-accent/"] { border-color: color-mix(in srgb, var(--theme-accent) 30%, transparent) !important; }
+[class*="border-terminal-warning/"] { border-color: color-mix(in srgb, var(--theme-warning) 30%, transparent) !important; }
+
+/* Header styling */
+header, .game-header {
+    background: var(--theme-header-bg) !important;
+    border-color: var(--theme-border) !important;
+}
+
+/* Cards, panels, sections */
+.game-card,
+[class*="rounded-lg"],
+[class*="border-terminal"] {
+    border-color: var(--theme-border) !important;
+}
+
+/* Input fields */
+input, select, textarea {
+    background-color: var(--theme-bg-secondary) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+input::placeholder, textarea::placeholder {
+    color: var(--theme-text-dim) !important;
+}
+
+/* Buttons - general */
+button {
+    font-family: var(--theme-font);
+}
+
+.btn-terminal {
+    border-color: var(--theme-text) !important;
+    color: var(--theme-text) !important;
+}
+
+.btn-terminal:hover {
+    background-color: var(--theme-text) !important;
+    color: var(--theme-bg) !important;
+}
+
+/* CRT glow effect */
+.crt-glow {
+    text-shadow: var(--theme-glow);
+}
+
+/* Scanlines - hide on corporate */
+[data-theme="corporate"] .scanlines {
+    display: none !important;
+}
+
+/* Main content area */
+main {
+    background-color: var(--theme-bg) !important;
+}
+
+/* Footer */
+footer {
+    background-color: var(--theme-bg-secondary) !important;
+    border-color: var(--theme-border) !important;
+    color: var(--theme-text-dim) !important;
+}
+
+/* ============================================
+   K-POP THEME SPECIFIC OVERRIDES
+   ============================================ */
+[data-theme="kpop"] {
+    --glow-color: rgba(255, 105, 180, 0.5);
+}
+
+[data-theme="kpop"] body {
+    background: linear-gradient(135deg, #1a0a1f 0%, #2d1235 50%, #1a0a2a 100%) !important;
+}
+
+[data-theme="kpop"] header {
+    background: linear-gradient(135deg, rgba(255, 105, 180, 0.15), rgba(138, 43, 226, 0.15)) !important;
+    border-bottom: 2px solid rgba(255, 105, 180, 0.3) !important;
+}
+
+[data-theme="kpop"] .crt-glow {
+    text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff69b4, 0 0 30px #9932cc;
+}
+
+[data-theme="kpop"] h1, [data-theme="kpop"] h2, [data-theme="kpop"] h3 {
+    color: #ff69b4 !important;
+    text-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+}
+
+[data-theme="kpop"] pre {
+    color: #00ffff !important;
+    text-shadow: 0 0 5px #00ffff;
+}
+
+[data-theme="kpop"] .btn-terminal {
+    border-color: #ff69b4 !important;
+    color: #ff69b4 !important;
+    border-radius: 20px !important;
+}
+
+[data-theme="kpop"] .btn-terminal:hover {
+    background: linear-gradient(135deg, #ff69b4, #9932cc) !important;
+    color: white !important;
+    box-shadow: 0 0 15px rgba(255, 105, 180, 0.5);
+}
+
+[data-theme="kpop"] input, [data-theme="kpop"] select {
+    border-radius: 12px !important;
+    border-color: rgba(255, 105, 180, 0.3) !important;
+}
+
+[data-theme="kpop"] .marketplace-item,
+[data-theme="kpop"] .method-card,
+[data-theme="kpop"] .fingerprint-btn {
+    border-radius: 16px !important;
+    border-color: rgba(255, 105, 180, 0.3) !important;
+}
+
+[data-theme="kpop"] .marketplace-item:hover,
+[data-theme="kpop"] .method-card:hover {
+    border-color: #ff69b4 !important;
+    box-shadow: 0 0 20px rgba(255, 105, 180, 0.3);
+}
+
+/* Add sparkles to k-pop theme */
+[data-theme="kpop"] #game-container::before {
+    content: '✨';
+    position: fixed;
+    top: 20%;
+    left: 5%;
+    font-size: 24px;
+    animation: float 3s ease-in-out infinite;
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+[data-theme="kpop"] #game-container::after {
+    content: '💫';
+    position: fixed;
+    top: 60%;
+    right: 5%;
+    font-size: 20px;
+    animation: float 4s ease-in-out infinite reverse;
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+/* ============================================
+   CORPORATE THEME SPECIFIC OVERRIDES
+   ============================================ */
+[data-theme="corporate"] body {
+    background: #f5f7fa !important;
+}
+
+[data-theme="corporate"] header {
+    background: white !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="corporate"] h1, 
+[data-theme="corporate"] h2, 
+[data-theme="corporate"] h3 {
+    color: #1a202c !important;
+    text-shadow: none !important;
+    font-weight: 600;
+}
+
+[data-theme="corporate"] pre {
+    color: #3182ce !important;
+    text-shadow: none !important;
+    background: #edf2f7;
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+[data-theme="corporate"] .crt-glow {
+    text-shadow: none !important;
+}
+
+[data-theme="corporate"] .btn-terminal {
+    border-color: #3182ce !important;
+    color: #3182ce !important;
+    border-radius: 8px !important;
+    font-weight: 500;
+}
+
+[data-theme="corporate"] .btn-terminal:hover {
+    background: #3182ce !important;
+    color: white !important;
+}
+
+[data-theme="corporate"] input, [data-theme="corporate"] select {
+    background: white !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    color: #2d3748 !important;
+}
+
+[data-theme="corporate"] .marketplace-item,
+[data-theme="corporate"] .method-card,
+[data-theme="corporate"] .fingerprint-btn {
+    background: white !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="corporate"] .marketplace-item:hover,
+[data-theme="corporate"] .method-card:hover {
+    border-color: #3182ce !important;
+    box-shadow: 0 4px 12px rgba(49, 130, 206, 0.15);
+}
+
+[data-theme="corporate"] footer {
+    background: white !important;
+    border-top: 1px solid #e2e8f0 !important;
+}
+
+/* Corporate heat meter - use professional colors */
+[data-theme="corporate"] .heat-indicator {
+    font-weight: 600;
+}
+
+/* Cards and sections in corporate */
+[data-theme="corporate"] [class*="border-terminal-dim"] {
+    border-color: #e2e8f0 !important;
+}
+
+[data-theme="corporate"] [class*="bg-terminal-dim"] {
+    background-color: #edf2f7 !important;
+}
+
+[data-theme="corporate"] [class*="bg-terminal-accent"] {
+    background-color: rgba(49, 130, 206, 0.1) !important;
+}
+
+/* Text colors in corporate */
+[data-theme="corporate"] .text-terminal-dim {
+    color: #718096 !important;
+}
+
+[data-theme="corporate"] .text-terminal-text,
+[data-theme="corporate"] .text-terminal-bright {
+    color: #2d3748 !important;
+}
+
+[data-theme="corporate"] .text-terminal-accent {
+    color: #3182ce !important;
+}
+
+[data-theme="corporate"] .text-terminal-warning {
+    color: #dd6b20 !important;
+}
+
+[data-theme="corporate"] .text-terminal-danger {
+    color: #e53e3e !important;
+}
+
+/* Text colors */
+.text-primary { color: var(--theme-text); }
+.text-dim { color: var(--theme-text-dim); }
+.text-bright { color: var(--theme-text-bright); }
+.text-accent { color: var(--theme-accent); }
+.text-warning { color: var(--theme-warning); }
+.text-danger { color: var(--theme-danger); }
+.text-success { color: var(--theme-success); }
+
+/* Borders */
+.border-themed { border-color: var(--theme-border); }
+
+/* Buttons */
+.btn-themed {
+    background: transparent;
+    border: 2px solid var(--theme-text);
+    color: var(--theme-text);
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-family: var(--theme-font);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-themed:hover {
+    background: var(--theme-button-hover);
+    color: var(--theme-button-text-hover);
+    border-color: transparent;
+}
+
+.btn-accent {
+    border-color: var(--theme-accent);
+    color: var(--theme-accent);
+}
+
+.btn-accent:hover {
+    background: var(--theme-accent);
+    color: var(--theme-bg);
+}
+
+/* Glow effects */
+.theme-glow {
+    box-shadow: var(--theme-glow);
+}
+
+/* Heat meter theming */
+.heat-bar-themed {
+    background: rgba(128, 128, 128, 0.2);
+    border: 1px solid var(--theme-border);
+}
+
+/* ============================================
+   THEME SELECTOR UI
+   ============================================ */
+.theme-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.theme-card {
+    position: relative;
+    padding: 1.5rem;
+    border: 3px solid var(--theme-border);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.theme-card:hover {
+    transform: translateY(-4px);
+}
+
+.theme-card.selected {
+    border-color: var(--theme-accent);
+    box-shadow: var(--theme-glow);
+}
+
+/* Theme preview mini-cards */
+.theme-preview {
+    height: 120px;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Hacker preview */
+.theme-preview-hacker {
+    background: #0a0a0a;
+    border: 1px solid #00ff00;
+}
+
+.theme-preview-hacker::before {
+    content: '> ACCESS GRANTED_';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #00ff00;
+    font-family: monospace;
+    font-size: 12px;
+    text-shadow: 0 0 10px #00ff00;
+}
+
+.theme-preview-hacker::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 255, 0, 0.03) 2px,
+        rgba(0, 255, 0, 0.03) 4px
+    );
+    pointer-events: none;
+}
+
+/* K-pop preview */
+.theme-preview-kpop {
+    background: linear-gradient(135deg, #1a0a1f, #2d1235);
+    border: 1px solid #ff69b4;
+}
+
+.theme-preview-kpop::before {
+    content: '✨ IDOL MODE ✨';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #ff69b4;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    text-shadow: 0 0 10px #ff69b4;
+}
+
+.theme-preview-kpop .star {
+    position: absolute;
+    font-size: 12px;
+    animation: twinkle 1.5s ease-in-out infinite;
+}
+
+.theme-preview-kpop .star:nth-child(1) { top: 10px; left: 10px; animation-delay: 0s; }
+.theme-preview-kpop .star:nth-child(2) { top: 20px; right: 15px; animation-delay: 0.3s; }
+.theme-preview-kpop .star:nth-child(3) { bottom: 15px; left: 20px; animation-delay: 0.6s; }
+.theme-preview-kpop .star:nth-child(4) { bottom: 10px; right: 10px; animation-delay: 0.9s; }
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0.3; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* Corporate preview */
+.theme-preview-corporate {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.theme-preview-corporate::before {
+    content: 'RISK ANALYSIS';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #2d3748;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.theme-preview-corporate .bar {
+    position: absolute;
+    bottom: 20px;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 4px;
+}
+
+.theme-preview-corporate .bar:nth-child(1) { left: 15px; width: 60px; }
+.theme-preview-corporate .bar:nth-child(2) { left: 85px; width: 40px; }
+.theme-preview-corporate .bar:nth-child(3) { right: 15px; width: 50px; }
+
+.theme-preview-corporate .bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background: #3182ce;
+    border-radius: 4px;
+    width: 70%;
+}
+
+/* Theme name and description */
+.theme-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.theme-desc {
+    font-size: 0.875rem;
+    opacity: 0.7;
+}
+
+/* Theme icons */
+.theme-icon {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .theme-selector {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+    
+    .theme-card {
+        padding: 1rem;
+    }
+    
+    .theme-preview {
+        height: 80px;
+    }
+}

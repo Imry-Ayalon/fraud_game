@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="hacker">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Team: Financial Defense</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                        hebrew: ['Heebo', 'Assistant', 'sans-serif'],
+                    },
+                    colors: {
+                        terminal: {
+                            bg: '#0a0a0a',
+                            text: '#00ff00',
+                            dim: '#005500',
+                            bright: '#00ff88',
+                            warning: '#ffaa00',
+                            danger: '#ff4444',
+                            accent: '#00aaff',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'blink': 'blink 1s step-end infinite',
+                        'scan': 'scan 2s linear infinite',
+                    },
+                    keyframes: {
+                        blink: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0' },
+                        },
+                        scan: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&family=Quicksand:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/terminal.css">
+    <link rel="stylesheet" href="css/themes.css?v=4">
+    <link id="rtl-css" rel="stylesheet" href="css/rtl.css" disabled>
+    
+    <style>
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: linear-gradient(180deg, #0a0a0a 0%, #0d1117 100%);
+            min-height: 100vh;
+        }
+        body.rtl-active {
+            font-family: 'Heebo', 'JetBrains Mono', monospace;
+        }
+        .scanlines::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(0deg, rgba(0,0,0,.15), rgba(0,0,0,.15) 1px, transparent 1px, transparent 2px);
+            pointer-events: none;
+            z-index: 1000;
+        }
+        .crt-glow { text-shadow: 0 0 5px currentColor, 0 0 10px currentColor; }
+        .cursor::after { content: '█'; animation: blink 1s step-end infinite; }
+        [dir="rtl"] .heat-bar { transform: scaleX(-1); }
+        [dir="rtl"] .heat-bar-fill { transform-origin: right; }
+        /* Loading screen */
+        #loading-screen {
+            position: fixed; inset: 0; z-index: 9999;
+            background: #0a0a0a;
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column; gap: 1rem;
+        }
+        #loading-screen .spinner {
+            width: 40px; height: 40px;
+            border: 3px solid #005500;
+            border-top-color: #00ff00;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-terminal-bg text-terminal-text antialiased">
+    <!-- Loading screen (hidden after translations load) -->
+    <div id="loading-screen">
+        <div class="spinner"></div>
+        <div class="text-terminal-dim text-sm">Loading...</div>
+    </div>
+
+    <!-- Scanline overlay -->
+    <div class="scanlines fixed inset-0 pointer-events-none"></div>
+    
+    <!-- Main container -->
+    <div class="relative z-10 min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="border-b border-terminal-dim/30 px-4 py-3">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="text-terminal-accent text-3xl">⚡</div>
+                    <div>
+                        <h1 class="text-xl font-bold game-title" data-i18n="app.title">Red Team: Financial Defense</h1>
+                        <p class="text-xs text-terminal-dim" data-i18n="app.subtitle">Global Cyber Defense Alliance</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <div class="text-sm">
+                        <span class="text-terminal-dim">💵</span>
+                        <span id="credits-display" class="font-bold text-terminal-bright">$500</span>
+                    </div>
+                    <div class="text-sm hidden" id="crypto-container">
+                        <span class="text-terminal-dim">₿</span>
+                        <span id="crypto-display" class="font-bold text-terminal-warning">0 BTC</span>
+                    </div>
+                    <div class="text-sm">
+                        <span class="text-terminal-dim">Lv:</span>
+                        <span id="level-display" class="font-bold text-terminal-accent">L1</span>
+                    </div>
+                    <div class="text-sm hidden" id="scheme-container">
+                        <span id="scheme-display" class="font-bold">-</span>
+                    </div>
+                    <div class="text-terminal-dim/30">|</div>
+                    <button id="header-help-btn" onclick="showInstructionsModal()" class="px-2 py-1 border border-terminal-accent/50 rounded text-xs text-terminal-accent hover:bg-terminal-accent/20 transition-colors">
+                        ❓ <span data-i18n="instructions.button">Help</span>
+                    </button>
+                    <button id="header-new-game-btn" onclick="GameEngine.startNewGame()" class="px-2 py-1 border border-terminal-danger/50 rounded text-xs text-terminal-danger hover:bg-terminal-danger/20 transition-colors" title="Start a new game">
+                        🔄 New
+                    </button>
+                    <button id="lang-toggle" onclick="toggleLanguage()" class="px-2 py-1 border border-terminal-dim/50 rounded text-xs hover:border-terminal-accent hover:text-terminal-accent transition-colors">
+                        עב
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Heat Meter -->
+        <div class="border-b border-terminal-dim/30 px-4 py-2 bg-black/30">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex items-center gap-4">
+                    <span class="text-xs text-terminal-dim uppercase tracking-wider" data-i18n="heat_meter.title">Risk Meter</span>
+                    <div class="flex-1 h-4 bg-terminal-dim/20 rounded overflow-hidden heat-bar">
+                        <div id="heat-bar-fill" class="h-full transition-all duration-500 heat-bar-fill" style="width: 0%; background: linear-gradient(90deg, #22c55e 0%, #eab308 50%, #ef4444 100%);"></div>
+                    </div>
+                    <span id="heat-value" class="text-sm font-bold w-12 text-end">0%</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main content -->
+        <main class="flex-1 px-4 py-6">
+            <div class="max-w-7xl mx-auto">
+<div id="game-container" class="space-y-6">
+    
+    <!-- Theme Selector -->
+    <div id="theme-selector-screen" class="py-8 px-4">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold mb-4 theme-glow" data-i18n="app.title">Red Team: Financial Defense</h1>
+            <p class="text-lg opacity-70" data-i18n="theme_selector.choose">Choose Your Experience</p>
+        </div>
+        
+        <div class="theme-selector">
+            <div class="theme-card game-card" onclick="ThemeManager.selectTheme('hacker')" data-theme-option="hacker">
+                <div class="theme-preview theme-preview-hacker"><div class="scanlines"></div></div>
+                <div class="text-center">
+                    <div class="theme-icon">💻</div>
+                    <div class="theme-name" data-i18n="theme_selector.hacker.name">Hacker Mode</div>
+                    <div class="theme-desc" data-i18n="theme_selector.hacker.desc">Classic terminal aesthetic with green phosphor glow</div>
+                </div>
+            </div>
+            <div class="theme-card game-card" onclick="ThemeManager.selectTheme('kpop')" data-theme-option="kpop">
+                <div class="theme-preview theme-preview-kpop">
+                    <span class="star">⭐</span><span class="star">💫</span><span class="star">✨</span><span class="star">🌟</span>
+                </div>
+                <div class="text-center">
+                    <div class="theme-icon">🎤</div>
+                    <div class="theme-name" data-i18n="theme_selector.kpop.name">K-Pop Idol</div>
+                    <div class="theme-desc" data-i18n="theme_selector.kpop.desc">Sparkly anime vibes with pink & purple magic</div>
+                </div>
+            </div>
+            <div class="theme-card game-card" onclick="ThemeManager.selectTheme('corporate')" data-theme-option="corporate">
+                <div class="theme-preview theme-preview-corporate">
+                    <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                </div>
+                <div class="text-center">
+                    <div class="theme-icon">📊</div>
+                    <div class="theme-name" data-i18n="theme_selector.corporate.name">Corporate Pro</div>
+                    <div class="theme-desc" data-i18n="theme_selector.corporate.desc">Clean professional look for serious analysts</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-8">
+            <button id="theme-confirm-btn" onclick="ThemeManager.confirmTheme()" class="btn-themed btn-accent px-8 py-3 text-lg hover:scale-105 transition-transform">
+                <span data-i18n="buttons.start">Start Game</span> →
+            </button>
+        </div>
+    </div>
+    
+    <!-- Welcome Screen -->
+    <div id="welcome-screen" class="text-center py-12 hidden">
+        <div class="mb-8">
+            <pre class="text-terminal-text text-xs md:text-sm leading-tight inline-block text-left" id="ascii-art">
+   ___         _   _____                    
+  | _ \___ ___| | |_   _|___ __ _ _ __  
+  |   / -_) -_) |   | |/ -_) _` | '  \ 
+  |_|_\___\___|_|   |_|\___\__,_|_|_|_|
+            </pre>
+        </div>
+        
+        <h2 class="text-2xl font-bold mb-4 crt-glow" data-i18n="messages.welcome">Welcome, Agent.</h2>
+        <p class="text-terminal-dim mb-8 max-w-lg mx-auto" data-i18n="app.subtitle">Your mission: test the financial system's defenses.</p>
+        
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <button onclick="GameEngine.startNewGame()" class="px-8 py-3 bg-terminal-text/10 border-2 border-terminal-text text-terminal-text font-bold rounded hover:bg-terminal-text hover:text-black transition-all crt-glow" data-i18n="menu.new_game">NEW GAME</button>
+            <button id="continue-btn" onclick="GameEngine.continueGame()" class="px-8 py-3 bg-terminal-accent/10 border-2 border-terminal-accent text-terminal-accent font-bold rounded hover:bg-terminal-accent hover:text-black transition-all hidden" data-i18n="menu.continue">CONTINUE</button>
+        </div>
+        
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto">
+            <div class="p-4 border border-terminal-dim/30 rounded">
+                <div class="text-terminal-accent text-2xl mb-2">L1</div>
+                <div class="text-sm font-bold" data-i18n="levels.script_kiddie">Script Kiddie</div>
+                <div class="text-xs text-terminal-dim mt-1">0 - 999 <span data-i18n="economics.credits">Credits</span></div>
+            </div>
+            <div class="p-4 border border-terminal-dim/30 rounded opacity-50">
+                <div class="text-terminal-warning text-2xl mb-2">L2</div>
+                <div class="text-sm font-bold" data-i18n="levels.intermediate">Intermediate</div>
+                <div class="text-xs text-terminal-dim mt-1">1,000+ <span data-i18n="economics.credits">Credits</span></div>
+            </div>
+            <div class="p-4 border border-terminal-dim/30 rounded opacity-50">
+                <div class="text-terminal-danger text-2xl mb-2">L3</div>
+                <div class="text-sm font-bold" data-i18n="levels.apt">APT</div>
+                <div class="text-xs text-terminal-dim mt-1">5,000+ <span data-i18n="economics.credits">Credits</span></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Phase 1: Reconnaissance -->
+    <div id="phase-recon" class="hidden">
+        <div class="flex gap-4">
+            <div class="flex-1 border border-terminal-dim/30 rounded-lg overflow-hidden">
+                <div class="bg-terminal-dim/10 px-4 py-3 border-b border-terminal-dim/30">
+                    <h2 class="font-bold text-lg" data-i18n="recon.title">Phase 1: Reconnaissance</h2>
+                    <p class="text-sm text-terminal-dim" data-i18n="recon.subtitle">Access the Dark Web and acquire intelligence</p>
+                </div>
+                
+                <div id="recon-message" class="hidden mx-4 mt-4"></div>
+                
+                <div class="p-4 space-y-6">
+                
+                <!-- Method Selection -->
+                <div id="method-selection-section" class="border border-terminal-dim/30 rounded p-4">
+                    <h3 class="font-bold mb-4 flex items-center gap-2">
+                        <span class="text-terminal-accent">🎯</span>
+                        <span data-i18n="schemes.choose_title">Choose Your Scheme</span>
+                    </h3>
+                    
+                    <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
+                        <p class="text-terminal-dim text-xs leading-relaxed">
+                            <strong data-i18n="schemes.choose_warning">Choose wisely - this decision is permanent!</strong> <span data-i18n="schemes.choose_desc">Each method has different risk levels, payouts, and required tools.</span>
+                        </p>
+                    </div>
+                    
+                    <div id="scheme-options" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <button onclick="ReconPhase.selectScheme('ato')" class="scheme-card p-4 border-2 border-terminal-dim rounded hover:border-terminal-warning transition-all text-left relative" data-scheme="ato">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="font-bold text-terminal-warning">🔓 <span data-i18n="schemes.ato.name">Account Takeover</span></span>
+                                <span class="text-xs px-1.5 py-0.5 bg-terminal-warning/20 text-terminal-warning rounded">L2</span>
+                            </div>
+                            <div class="text-xs text-terminal-dim mb-3" data-i18n="schemes.ato.desc">Login with stolen credentials, drain bank accounts</div>
+                            <div class="text-xs space-y-1">
+                                <div><span class="text-terminal-warning"><span data-i18n="schemes.risk">Risk</span>: <span data-i18n="schemes.risk_medium">Medium</span></span> | <span class="text-terminal-text" data-i18n="schemes.payout_high">$$$ High</span></div>
+                                <div class="text-terminal-accent"><span data-i18n="schemes.requires">Requires</span>: <span data-i18n="schemes.ato.requires">Stealer Logs, RDP Access</span></div>
+                            </div>
+                        </button>
+                        <button onclick="ReconPhase.selectScheme('carding')" class="scheme-card p-4 border-2 border-terminal-dim rounded hover:border-terminal-danger transition-all text-left relative" data-scheme="carding">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="font-bold text-terminal-danger">💳 <span data-i18n="schemes.carding.name">Carding</span></span>
+                                <span class="text-xs px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded">L1</span>
+                            </div>
+                            <div class="text-xs text-terminal-dim mb-3" data-i18n="schemes.carding.desc">Use stolen cards to buy gift cards</div>
+                            <div class="text-xs space-y-1">
+                                <div><span class="text-terminal-danger"><span data-i18n="schemes.risk">Risk</span>: <span data-i18n="schemes.risk_high">High</span></span> | <span class="text-terminal-text" data-i18n="schemes.payout_medium">$$ Medium</span></div>
+                                <div class="text-terminal-accent"><span data-i18n="schemes.requires">Requires</span>: <span data-i18n="schemes.carding.requires">CC/CVV, Fullz</span></div>
+                            </div>
+                        </button>
+                        <button onclick="ReconPhase.selectScheme('refund')" class="scheme-card p-4 border-2 border-terminal-dim rounded hover:border-terminal-accent transition-all text-left relative" data-scheme="refund">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="font-bold text-terminal-accent">📦 <span data-i18n="schemes.refund.name">Refund Fraud</span></span>
+                                <span class="text-xs px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded">L1</span>
+                            </div>
+                            <div class="text-xs text-terminal-dim mb-3" data-i18n="schemes.refund.desc">Buy items, claim not received, keep both</div>
+                            <div class="text-xs space-y-1">
+                                <div><span class="text-terminal-accent"><span data-i18n="schemes.risk">Risk</span>: <span data-i18n="schemes.risk_low">Low</span></span> | <span class="text-terminal-text" data-i18n="schemes.payout_medium">$$ Medium</span></div>
+                                <div class="text-terminal-accent"><span data-i18n="schemes.requires">Requires</span>: <span data-i18n="schemes.refund.requires">CC/CVV or Fullz</span></div>
+                            </div>
+                        </button>
+                        <button onclick="ReconPhase.selectScheme('fake_store')" class="scheme-card p-4 border-2 border-terminal-dim rounded hover:border-terminal-text transition-all text-left relative" data-scheme="fake_store">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="font-bold text-terminal-text">🏪 <span data-i18n="schemes.fake_store.name">Fake Store</span></span>
+                                <span class="text-xs px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded">L1</span>
+                            </div>
+                            <div class="text-xs text-terminal-dim mb-3" data-i18n="schemes.fake_store.desc">Set up fake online store, fulfill orders with stolen cards</div>
+                            <div class="text-xs space-y-1">
+                                <div><span class="text-terminal-warning"><span data-i18n="schemes.risk">Risk</span>: <span data-i18n="schemes.risk_medium">Medium</span></span> | <span class="text-terminal-text" data-i18n="schemes.payout_medium">$$ Medium</span></div>
+                                <div class="text-terminal-accent"><span data-i18n="schemes.requires">Requires</span>: <span data-i18n="schemes.fake_store.requires">CC/CVV + Store Guide or Template</span></div>
+                            </div>
+                        </button>
+                        <button onclick="ReconPhase.selectScheme('promo')" class="scheme-card p-4 border-2 border-terminal-dim rounded hover:border-green-400 transition-all text-left relative" data-scheme="promo">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="font-bold text-green-400">🎁 <span data-i18n="schemes.promo.name">Promo Abuse</span></span>
+                                <span class="text-xs px-1.5 py-0.5 bg-terminal-warning/20 text-terminal-warning rounded">L2</span>
+                            </div>
+                            <div class="text-xs text-terminal-dim mb-3" data-i18n="schemes.promo.desc">Farm sign-up bonuses</div>
+                            <div class="text-xs space-y-1">
+                                <div><span class="text-green-400"><span data-i18n="schemes.risk">Risk</span>: <span data-i18n="schemes.risk_very_low">Very Low</span></span> | <span class="text-terminal-text" data-i18n="schemes.payout_low">$ Low</span></div>
+                                <div class="text-terminal-accent"><span data-i18n="schemes.requires">Requires</span>: <span data-i18n="schemes.promo.requires">OTP Bot</span></div>
+                            </div>
+                        </button>
+                        <button onclick="ReconPhase.selectScheme('synthetic')" class="scheme-card p-4 border-2 border-terminal-dim rounded hover:border-purple-400 transition-all text-left relative" data-scheme="synthetic">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="font-bold text-purple-400">🧬 <span data-i18n="schemes.synthetic.name">Synthetic Identity</span></span>
+                                <span class="text-xs px-1.5 py-0.5 bg-terminal-danger/20 text-terminal-danger rounded">L3</span>
+                            </div>
+                            <div class="text-xs text-terminal-dim mb-3" data-i18n="schemes.synthetic.desc">Build fake identity, open credit lines</div>
+                            <div class="text-xs space-y-1">
+                                <div><span class="text-purple-400"><span data-i18n="schemes.risk">Risk</span>: <span data-i18n="schemes.risk_very_low">Very Low</span></span> | <span class="text-terminal-text" data-i18n="schemes.payout_high">$$$ High</span></div>
+                                <div class="text-terminal-accent"><span data-i18n="schemes.requires">Requires</span>: <span data-i18n="schemes.synthetic.requires">KYC Pack, Fullz</span></div>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <div id="selected-scheme-display" class="mt-4 p-3 bg-terminal-dim/20 rounded hidden">
+                        <div class="flex justify-between items-center">
+                            <div><span id="scheme-name" class="font-bold ml-2"></span></div>
+                            <button id="confirm-scheme-btn" onclick="ReconPhase.confirmScheme()" class="px-4 py-2 bg-terminal-accent/10 border border-terminal-accent text-terminal-accent rounded hover:bg-terminal-accent hover:text-black transition-all">
+                                <span data-i18n="buttons.confirm">Confirm</span> →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tor Connection -->
+                <div id="tor-section" class="border border-terminal-dim/30 rounded p-4 hidden">
+                    <h3 class="font-bold mb-4 flex items-center gap-2">
+                        <span class="text-terminal-accent">🧅</span>
+                        <span data-i18n="recon.tor.title">Tor Connection</span>
+                    </h3>
+                    <div id="tor-circuit" class="mb-4"></div>
+                    <button id="tor-connect-btn" onclick="ReconPhase.connectTor()" class="px-4 py-2 bg-terminal-accent/10 border border-terminal-accent text-terminal-accent rounded hover:bg-terminal-accent hover:text-black transition-all" data-i18n="buttons.start">Connect</button>
+                </div>
+                
+                <!-- PGP Setup -->
+                <div id="pgp-section" class="border border-terminal-dim/30 rounded p-4 hidden">
+                    <h3 class="font-bold mb-4 flex items-center gap-2">
+                        <span class="text-terminal-accent">🔐</span>
+                        <span data-i18n="recon.pgp.title">PGP Key Setup</span>
+                    </h3>
+                    <div id="pgp-keys" class="mb-4 font-mono text-sm"></div>
+                    <button id="pgp-generate-btn" onclick="ReconPhase.generatePGP()" class="px-4 py-2 bg-terminal-accent/10 border border-terminal-accent text-terminal-accent rounded hover:bg-terminal-accent hover:text-black transition-all" data-i18n="recon.pgp.generate">Generate Keys</button>
+                </div>
+                
+                <!-- Crypto Exchange -->
+                <div id="crypto-section" class="border border-terminal-dim/30 rounded p-4 hidden">
+                    <h3 class="font-bold mb-4 flex items-center gap-2">
+                        <span class="text-terminal-accent">₿</span>
+                        <span data-i18n="recon.crypto.title">Currency Exchange</span>
+                    </h3>
+                    <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
+                        <p class="text-terminal-dim text-xs leading-relaxed">
+                            <strong data-i18n="recon.crypto.crypto_only">Dark Web only accepts cryptocurrency! Exchange your dollars first.</strong>
+                            <br>• <span class="text-terminal-warning" data-i18n="recon.crypto.btc">Bitcoin (BTC)</span>: <span data-i18n="recon.crypto.btc_desc">+15% Heat</span>
+                            <br>• <span class="text-terminal-text" data-i18n="recon.crypto.xmr">Monero (XMR)</span>: <span data-i18n="recon.crypto.xmr_desc">10% fee, 0 Heat</span>
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-terminal-dim" data-i18n="laundering.checkout.amount">Amount</span>:
+                        <input type="number" id="exchange-amount" value="100" min="10" max="500" class="w-32 px-3 py-2 bg-black border border-terminal-dim/50 rounded text-terminal-text">
+                        <span class="text-terminal-dim">$</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <button onclick="ReconPhase.exchangeCrypto('btc')" class="p-4 border-2 border-terminal-warning rounded hover:bg-terminal-warning/20 transition-all text-left">
+                            <div class="font-bold text-terminal-warning"><span data-i18n="recon.crypto.exchange">Exchange</span> → <span data-i18n="recon.crypto.btc">Bitcoin (BTC)</span></div>
+                            <div class="text-xs text-terminal-dim mt-1" data-i18n="recon.crypto.btc_desc">Traceable - +15% Heat</div>
+                        </button>
+                        <button onclick="ReconPhase.exchangeCrypto('xmr')" class="p-4 border-2 border-terminal-text rounded hover:bg-terminal-text/20 transition-all text-left">
+                            <div class="font-bold text-terminal-text"><span data-i18n="recon.crypto.exchange">Exchange</span> → <span data-i18n="recon.crypto.xmr">Monero (XMR)</span></div>
+                            <div class="text-xs text-terminal-dim mt-1" data-i18n="recon.crypto.xmr_desc">10% fee, 0 Heat</div>
+                        </button>
+                    </div>
+                    <div id="crypto-balance-section" class="mt-4 p-3 bg-terminal-dim/20 rounded hidden">
+                        <span class="text-terminal-dim" data-i18n="recon.crypto.your_balance">Your Crypto Balance</span>:
+                        <span id="crypto-balance-display" class="font-bold text-terminal-warning ml-2">0 BTC</span>
+                    </div>
+                </div>
+                
+                <!-- Marketplace -->
+                <div id="marketplace-section" class="border border-terminal-dim/30 rounded p-4 hidden">
+                    <h3 class="font-bold mb-4 flex items-center gap-2">
+                        <span class="text-terminal-accent">🛒</span>
+                        <span data-i18n="recon.marketplace.title">Dark Web Marketplace</span>
+                    </h3>
+                    <div id="marketplace-items" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                </div>
+                
+                <!-- Advance button -->
+                <div class="flex justify-end pt-4 border-t border-terminal-dim/30">
+                    <button id="recon-advance-btn" onclick="GameEngine.advancePhase()" class="px-6 py-2 bg-terminal-text/10 border border-terminal-text text-terminal-text rounded hover:bg-terminal-text hover:text-black transition-all disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        <span data-i18n="buttons.next">Next Phase</span> →
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Inventory Sidebar -->
+        <div class="w-48 border border-terminal-dim/30 rounded-lg overflow-hidden">
+            <div class="bg-terminal-dim/10 px-3 py-2 border-b border-terminal-dim/30">
+                <h3 class="font-bold text-sm">📦 <span data-i18n="recon.marketplace.inventory">Inventory</span></h3>
+            </div>
+            <div id="inventory-sidebar" class="p-3 max-h-64 overflow-y-auto">
+                <div class="text-xs text-terminal-dim italic" data-i18n="recon.marketplace.empty">Empty</div>
+            </div>
+        </div>
+    </div>
+    </div>
+    
+    <!-- Phase 2: Testing -->
+    <div id="phase-testing" class="hidden">
+        <div class="border border-terminal-dim/30 rounded-lg overflow-hidden">
+            <div class="bg-terminal-dim/10 px-4 py-3 border-b border-terminal-dim/30">
+                <h2 class="font-bold text-lg" data-i18n="testing.title">Phase 2: Testing</h2>
+                <p class="text-sm text-terminal-dim" data-i18n="testing.subtitle">Validate credentials without triggering alarms</p>
+            </div>
+            <div class="p-4 space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div id="card-test-section" class="border border-terminal-dim/30 rounded p-4">
+                        <div id="card-test-ui"></div>
+                    </div>
+                    <div id="velocity-section" class="border border-terminal-dim/30 rounded p-4">
+                        <h3 class="font-bold mb-4 text-center">🪣 <span data-i18n="rate_limiter.title">Rate Limiter</span></h3>
+                        <div id="leaky-bucket-viz"></div>
+                    </div>
+                </div>
+                <div class="flex justify-center pt-4 border-t border-terminal-dim/30">
+                    <button id="testing-advance-btn" onclick="GameEngine.advancePhase()" class="px-8 py-3 bg-terminal-text/10 border-2 border-terminal-text text-terminal-text font-bold rounded hover:bg-terminal-text hover:text-black transition-all disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        Need 1 Approved Card
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Phase 3: Evasion -->
+    <div id="phase-evasion" class="hidden">
+        <div class="border border-terminal-dim/30 rounded-lg overflow-hidden">
+            <div class="bg-terminal-dim/10 px-4 py-3 border-b border-terminal-dim/30">
+                <h2 class="font-bold text-lg" data-i18n="evasion.title">Phase 3: Evasion</h2>
+                <p class="text-sm text-terminal-dim" data-i18n="evasion.subtitle">Configure your digital fingerprint to avoid detection</p>
+            </div>
+            <div class="p-4 space-y-6">
+                <div id="method-section" class="border border-terminal-dim/30 rounded p-4">
+                    <h3 class="font-bold mb-4">🎯 Choose Your Attack Method</h3>
+                    <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
+                        <p class="text-terminal-dim text-xs leading-relaxed">Different fraud methods have different risk levels and payouts. Choose wisely!</p>
+                    </div>
+                    <div id="method-options" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <button onclick="EvasionPhase.selectMethod('ato')" class="method-card p-3 border-2 border-terminal-dim rounded hover:border-terminal-warning transition-all text-left" data-method="ato">
+                            <div class="font-bold text-terminal-warning mb-1 text-sm">🔓 Account Takeover</div>
+                            <div class="text-xs text-terminal-dim mb-2">Login with stolen credentials, drain funds</div>
+                            <div class="text-xs"><span class="text-terminal-warning">Risk: Medium</span> | <span class="text-terminal-text">$$$ High</span></div>
+                            <div class="text-xs text-terminal-accent mt-1">Requires: Stealer Logs</div>
+                        </button>
+                        <button onclick="EvasionPhase.selectMethod('carding')" class="method-card p-3 border-2 border-terminal-dim rounded hover:border-terminal-danger transition-all text-left" data-method="carding">
+                            <div class="font-bold text-terminal-danger mb-1 text-sm">💳 Carding</div>
+                            <div class="text-xs text-terminal-dim mb-2">Use stolen cards for gift cards/goods</div>
+                            <div class="text-xs"><span class="text-terminal-danger">Risk: High</span> | <span class="text-terminal-text">$$ Medium</span></div>
+                        </button>
+                        <button onclick="EvasionPhase.selectMethod('refund')" class="method-card p-3 border-2 border-terminal-dim rounded hover:border-terminal-accent transition-all text-left" data-method="refund">
+                            <div class="font-bold text-terminal-accent mb-1 text-sm">📦 Refund Fraud</div>
+                            <div class="text-xs text-terminal-dim mb-2">Claim FTID/empty box, double dip</div>
+                            <div class="text-xs"><span class="text-terminal-accent">Risk: Low</span> | <span class="text-terminal-text">$$ Medium</span></div>
+                        </button>
+                        <button onclick="EvasionPhase.selectMethod('fake_store')" class="method-card p-3 border-2 border-terminal-dim rounded hover:border-terminal-text transition-all text-left" data-method="fake_store">
+                            <div class="font-bold text-terminal-text mb-1 text-sm">🏪 Fake Store</div>
+                            <div class="text-xs text-terminal-dim mb-2">Set up fake online store, fulfill with stolen cards</div>
+                            <div class="text-xs"><span class="text-terminal-warning">Risk: Medium</span> | <span class="text-terminal-text">$$ Medium</span></div>
+                        </button>
+                        <button onclick="EvasionPhase.selectMethod('promo')" class="method-card p-3 border-2 border-terminal-dim rounded hover:border-green-400 transition-all text-left" data-method="promo">
+                            <div class="font-bold text-green-400 mb-1 text-sm">🎁 Promo Abuse</div>
+                            <div class="text-xs text-terminal-dim mb-2">Exploit sign-up bonuses with fake accounts</div>
+                            <div class="text-xs"><span class="text-green-400">Risk: Very Low</span> | <span class="text-terminal-text">$ Low</span></div>
+                            <div class="text-xs text-terminal-dim mt-1">Slow but safe</div>
+                        </button>
+                        <button onclick="EvasionPhase.selectMethod('synthetic')" class="method-card p-3 border-2 border-terminal-dim rounded hover:border-purple-400 transition-all text-left" data-method="synthetic">
+                            <div class="font-bold text-purple-400 mb-1 text-sm">🧬 Synthetic Identity</div>
+                            <div class="text-xs text-terminal-dim mb-2">Create fake person from mixed real data</div>
+                            <div class="text-xs"><span class="text-purple-400">Risk: Very Low</span> | <span class="text-terminal-text">$$$ High</span></div>
+                            <div class="text-xs text-terminal-dim mt-1">Long-term play</div>
+                        </button>
+                    </div>
+                    <div id="selected-method" class="mt-4 p-3 bg-terminal-dim/20 rounded hidden">
+                        <span class="text-terminal-dim">Selected Method:</span>
+                        <span id="method-name" class="font-bold ml-2">None</span>
+                    </div>
+                </div>
+                
+                <div id="fingerprint-section" class="border border-terminal-dim/30 rounded p-4">
+                    <h3 class="font-bold mb-4" data-i18n="evasion.fingerprint.title">🖥️ Device Fingerprint Strategy</h3>
+                    <div id="fingerprint-info" class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
+                        <p class="text-terminal-dim text-xs leading-relaxed">Select a fraud method first to see fingerprint options.</p>
+                    </div>
+                    <div id="fingerprint-config" class="space-y-4"></div>
+                </div>
+                
+                <div id="proxy-section" class="border border-terminal-dim/30 rounded p-4">
+                    <h3 class="font-bold mb-4" data-i18n="evasion.proxy.title">🌐 Proxy Selection</h3>
+                    <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
+                        <p class="text-terminal-dim text-xs leading-relaxed" data-i18n="evasion.proxy.explanation">Datacenter proxies use commercial server IPs - expensive but low detection risk. Residential proxies use home IPs - cheap but often flagged by fraud detection systems.</p>
+                    </div>
+                    <div id="proxy-options" class="grid grid-cols-2 gap-4"></div>
+                    <div id="proxy-status" class="mt-4 p-3 bg-terminal-dim/20 rounded hidden">
+                        <span class="text-terminal-dim" data-i18n="common.proxy_status">Proxy Status</span>:
+                        <span id="proxy-type-display" class="font-bold ml-2"></span>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end pt-4 border-t border-terminal-dim/30">
+                    <button id="evasion-advance-btn" onclick="GameEngine.advancePhase()" class="px-6 py-2 bg-terminal-text/10 border border-terminal-text text-terminal-text rounded hover:bg-terminal-text hover:text-black transition-all disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        <span data-i18n="buttons.next">Next Phase</span> →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Phase 4: Cash Out -->
+    <div id="phase-laundering" class="hidden">
+        <div class="border border-terminal-dim/30 rounded-lg overflow-hidden">
+            <div class="bg-terminal-dim/10 px-4 py-3 border-b border-terminal-dim/30">
+                <h2 class="font-bold text-lg" data-i18n="cashout.title">Phase 4: Cash Out</h2>
+                <p class="text-sm text-terminal-dim" data-i18n="cashout.subtitle">Convert your access into real money</p>
+            </div>
+            <div class="p-4 space-y-6">
+                <div id="checkout-section" class="border border-terminal-dim/30 rounded p-4">
+                    <h3 class="font-bold mb-4" data-i18n="cashout.checkout_title">💰 Gift Card Purchase</h3>
+                    <div id="checkout-ui"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Busted Screen -->
+    <div id="busted-screen" class="hidden text-center py-12">
+        <div class="text-6xl mb-4 text-terminal-danger animate-pulse">⚠️</div>
+        <h2 class="text-4xl font-bold text-terminal-danger crt-glow mb-4" data-i18n="phases.busted">BUSTED</h2>
+        <p id="bust-reason" class="text-terminal-dim mb-8"></p>
+        <button onclick="GameEngine.continueAfterBust()" class="mt-8 px-8 py-3 bg-terminal-text/10 border-2 border-terminal-text text-terminal-text font-bold rounded hover:bg-terminal-text hover:text-black transition-all" data-i18n="buttons.retry">Try Again</button>
+    </div>
+    
+    <!-- Sunk Cost Decision Modal -->
+    <div id="sunk-cost-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+        <div class="bg-terminal-bg border-2 border-terminal-danger rounded-lg p-8 max-w-md mx-4">
+            <h3 class="text-xl font-bold text-terminal-danger mb-4" data-i18n="decisions.sunk_cost.title">Critical Decision</h3>
+            <p class="text-terminal-dim mb-6" data-i18n="decisions.sunk_cost.heat_warning">Heat at critical level!</p>
+            <div class="space-y-4">
+                <button onclick="GameEngine.abortMission()" class="w-full p-4 border border-terminal-warning text-terminal-warning rounded hover:bg-terminal-warning/10 transition-all text-left">
+                    <div class="font-bold" data-i18n="decisions.sunk_cost.abort">Abort Mission</div>
+                    <div class="text-xs opacity-70" data-i18n="decisions.sunk_cost.abort_desc">Lose investment, keep credits</div>
+                </button>
+                <button onclick="GameEngine.pushForward()" class="w-full p-4 border border-terminal-danger text-terminal-danger rounded hover:bg-terminal-danger/10 transition-all text-left">
+                    <div class="font-bold" data-i18n="decisions.sunk_cost.push">Push Forward</div>
+                    <div class="text-xs opacity-70" data-i18n="decisions.sunk_cost.push_desc">Risk everything</div>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="border-t border-terminal-dim/30 px-4 py-3">
+            <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-terminal-dim">
+                <div>
+                    <span data-i18n="app.version">v1.0</span> | 
+                    <span id="phase-display" data-i18n="phases.idle">Ready</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-terminal-text animate-pulse"></span>
+                    <span data-i18n="app.system_online">SYSTEM ONLINE</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Instructions Modal -->
+    <div id="instructions-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/80" onclick="hideInstructionsModal()"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl max-h-[80vh] overflow-auto bg-terminal-bg border border-terminal-accent rounded-lg p-6 m-4">
+            <button onclick="hideInstructionsModal()" class="absolute top-4 right-4" id="close-instructions-btn" style="font-size:1.5rem;color:#005500;">&times;</button>
+            
+            <h2 class="text-xl font-bold text-terminal-accent mb-4" data-i18n="instructions.title">❓ How to Play</h2>
+            
+            <div class="mb-6">
+                <h3 class="font-bold text-terminal-warning mb-2" data-i18n="instructions.objective_title">🎯 Objective</h3>
+                <p class="text-sm text-terminal-dim" data-i18n="instructions.objective">Complete fraud schemes to earn money while avoiding detection.</p>
+            </div>
+            
+            <div class="mb-6">
+                <h3 class="font-bold text-terminal-warning mb-2" data-i18n="instructions.phases_title">📋 Game Phases</h3>
+                <div class="space-y-3 text-sm">
+                    <div class="border-l-2 border-terminal-accent pl-3">
+                        <div class="font-bold text-terminal-text">1. <span data-i18n="instructions.phase1_title">Reconnaissance</span></div>
+                        <p class="text-terminal-dim" data-i18n="instructions.phase1_desc">Connect to Tor, exchange crypto, and purchase tools.</p>
+                    </div>
+                    <div class="border-l-2 border-terminal-warning pl-3">
+                        <div class="font-bold text-terminal-text">2. <span data-i18n="instructions.phase2_title">Card Testing</span></div>
+                        <p class="text-terminal-dim" data-i18n="instructions.phase2_desc">Test stolen cards without triggering rate limiters.</p>
+                    </div>
+                    <div class="border-l-2 border-terminal-danger pl-3">
+                        <div class="font-bold text-terminal-text">3. <span data-i18n="instructions.phase3_title">Evasion</span></div>
+                        <p class="text-terminal-dim" data-i18n="instructions.phase3_desc">Configure your digital fingerprint and proxy.</p>
+                    </div>
+                    <div class="border-l-2 border-green-500 pl-3">
+                        <div class="font-bold text-terminal-text">4. <span data-i18n="instructions.phase4_title">Cash Out</span></div>
+                        <p class="text-terminal-dim" data-i18n="instructions.phase4_desc">Convert your crypto to clean money through tumblers.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-6">
+                <h3 class="font-bold text-terminal-warning mb-2" data-i18n="instructions.risk_title">🔥 Risk System</h3>
+                <p class="text-sm text-terminal-dim mb-2" data-i18n="instructions.risk_desc">Every action adds heat. When heat reaches 100%, you get busted.</p>
+                <div class="text-xs space-y-1">
+                    <div class="text-green-400">0-25%: <span data-i18n="instructions.risk_safe">Safe</span></div>
+                    <div class="text-yellow-400">25-50%: <span data-i18n="instructions.risk_caution">Caution</span></div>
+                    <div class="text-orange-400">50-85%: <span data-i18n="instructions.risk_high">High Risk</span></div>
+                    <div class="text-red-400">85-100%: <span data-i18n="instructions.risk_critical">Critical</span></div>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <h3 class="font-bold text-terminal-warning mb-2" data-i18n="instructions.tips_title">💡 Tips</h3>
+                <ul class="text-sm text-terminal-dim list-disc list-inside space-y-1">
+                    <li data-i18n="instructions.tip1">Cheaper items expire faster - use them quickly!</li>
+                    <li data-i18n="instructions.tip2">Fullz cost more but have higher success rates.</li>
+                    <li data-i18n="instructions.tip3">Residential proxies cost more but add no heat.</li>
+                    <li data-i18n="instructions.tip4">When heat is high, consider aborting to save your money.</li>
+                </ul>
+            </div>
+            
+            <button onclick="hideInstructionsModal()" class="w-full py-2 border border-terminal-accent text-terminal-accent rounded hover:bg-terminal-accent/20 transition-colors" data-i18n="instructions.close">Got it!</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/constants.js?v=26"></script>
+    <script src="js/theme-manager.js?v=26"></script>
+    <script src="js/game.js?v=26"></script>
+    <script src="js/heat-meter.js?v=26"></script>
+    <script src="js/tor-circuit.js?v=26"></script>
+    <script src="js/leaky-bucket.js?v=26"></script>
+    <script src="js/biometrics.js?v=26"></script>
+    <script src="js/tumbler.js?v=26"></script>
+    
+    <script>
+        // =====================================================================
+        // i18n Bootstrap — loads translations client-side, replaces Jinja2
+        // =====================================================================
+        
+        function detectLanguage() {
+            const url = new URL(window.location.href);
+            const urlLang = url.searchParams.get('lang');
+            const savedLang = localStorage.getItem('gameLanguage');
+            return urlLang || savedLang || 'en';
+        }
+        
+        function resolveKey(obj, path) {
+            return path.split('.').reduce((o, k) => (o && o[k] !== undefined) ? o[k] : null, obj);
+        }
+        
+        function applyTranslations(translations) {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                const val = resolveKey(translations, key);
+                if (val) el.textContent = val;
+            });
+        }
+        
+        async function initI18n() {
+            const lang = detectLanguage();
+            const isRtl = lang === 'he';
+            
+            // Set lang/dir on html
+            document.documentElement.lang = lang;
+            document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+            
+            // RTL stylesheet
+            const rtlLink = document.getElementById('rtl-css');
+            if (rtlLink) rtlLink.disabled = !isRtl;
+            if (isRtl) document.body.classList.add('rtl-active');
+            
+            // Update lang toggle button text
+            const langBtn = document.getElementById('lang-toggle');
+            if (langBtn) langBtn.textContent = isRtl ? 'EN' : 'עב';
+            
+            // Update close button position for RTL
+            const closeBtn = document.getElementById('close-instructions-btn');
+            if (closeBtn) {
+                closeBtn.className = `absolute top-4 ${isRtl ? 'left-4' : 'right-4'}`;
+                closeBtn.style.fontSize = '1.5rem';
+                closeBtn.style.color = '#005500';
+            }
+            
+            // Update text alignment for RTL
+            if (isRtl) {
+                document.getElementById('ascii-art')?.classList.replace('text-left', 'text-right');
+            }
+            
+            try {
+                const resp = await fetch(`i18n/${lang}.json`);
+                const data = await resp.json();
+                
+                window.TRANSLATIONS = data;
+                window.IS_RTL = isRtl;
+                
+                // Apply to all data-i18n elements
+                applyTranslations(data);
+                
+                // Update page title
+                if (data.app?.title) document.title = data.app.title;
+                
+            } catch (err) {
+                console.warn('Failed to load translations, using defaults:', err);
+                window.TRANSLATIONS = {};
+                window.IS_RTL = false;
+            }
+            
+            // Hide loading screen
+            document.getElementById('loading-screen')?.remove();
+        }
+        
+        // Instructions modal
+        function showInstructionsModal() {
+            document.getElementById('instructions-modal')?.classList.remove('hidden');
+        }
+        function hideInstructionsModal() {
+            document.getElementById('instructions-modal')?.classList.add('hidden');
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') hideInstructionsModal();
+        });
+        
+        // Language toggle
+        function toggleLanguage() {
+            const currentLang = detectLanguage();
+            const newLang = currentLang === 'en' ? 'he' : 'en';
+            localStorage.setItem('gameLanguage', newLang);
+            const url = new URL(window.location.href);
+            url.searchParams.set('lang', newLang);
+            window.location.href = url.toString();
+        }
+        
+        // Admin Mode
+        const AdminMode = {
+            enabled: false,
+            init() {
+                if (new URLSearchParams(window.location.search).get('admin') === '1') this.enable();
+                document.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey && e.shiftKey && e.key === 'D') { e.preventDefault(); this.toggle(); }
+                });
+            },
+            toggle() { this.enabled ? this.disable() : this.enable(); },
+            enable() {
+                this.enabled = true; this.render();
+                console.log('🔧 Admin Mode ENABLED');
+            },
+            disable() {
+                this.enabled = false;
+                document.getElementById('admin-panel')?.remove();
+                console.log('🔧 Admin Mode DISABLED');
+            },
+            render() {
+                document.getElementById('admin-panel')?.remove();
+                const panel = document.createElement('div');
+                panel.id = 'admin-panel';
+                panel.className = 'fixed bottom-4 right-4 bg-black/95 border-2 border-yellow-500 rounded-lg p-4 z-50 text-xs max-w-xs';
+                panel.innerHTML = `
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="font-bold text-yellow-500">🔧 ADMIN MODE</span>
+                        <button onclick="AdminMode.disable()" class="text-gray-400 hover:text-white">✕</button>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-gray-400 mb-1">Jump to Phase:</div>
+                        <div class="grid grid-cols-2 gap-1">
+                            <button onclick="AdminMode.goPhase('reconnaissance')" class="bg-gray-800 hover:bg-gray-700 px-2 py-1 rounded">1. Recon</button>
+                            <button onclick="AdminMode.goPhase('testing')" class="bg-gray-800 hover:bg-gray-700 px-2 py-1 rounded">2. Testing</button>
+                            <button onclick="AdminMode.goPhase('evasion')" class="bg-gray-800 hover:bg-gray-700 px-2 py-1 rounded">3. Evasion</button>
+                            <button onclick="AdminMode.goPhase('laundering')" class="bg-gray-800 hover:bg-gray-700 px-2 py-1 rounded">4. Cash Out</button>
+                        </div>
+                        <div class="border-t border-gray-700 pt-2 mt-2">
+                            <div class="text-gray-400 mb-1">Quick Setup:</div>
+                            <div class="grid grid-cols-2 gap-1">
+                                <button onclick="AdminMode.setupPhase1()" class="bg-blue-900 hover:bg-blue-800 px-2 py-1 rounded">Setup P1</button>
+                                <button onclick="AdminMode.setupPhase2()" class="bg-blue-900 hover:bg-blue-800 px-2 py-1 rounded">Setup P2</button>
+                                <button onclick="AdminMode.setupPhase3()" class="bg-blue-900 hover:bg-blue-800 px-2 py-1 rounded">Setup P3</button>
+                                <button onclick="AdminMode.setupPhase4()" class="bg-blue-900 hover:bg-blue-800 px-2 py-1 rounded">Setup P4</button>
+                            </div>
+                        </div>
+                        <div class="border-t border-gray-700 pt-2 mt-2">
+                            <div class="text-gray-400 mb-1">Modify State:</div>
+                            <div class="grid grid-cols-3 gap-1">
+                                <button onclick="AdminMode.addMoney()" class="bg-green-900 hover:bg-green-800 px-2 py-1 rounded">+$500</button>
+                                <button onclick="AdminMode.addCrypto()" class="bg-green-900 hover:bg-green-800 px-2 py-1 rounded">+100 BTC</button>
+                                <button onclick="AdminMode.resetHeat()" class="bg-green-900 hover:bg-green-800 px-2 py-1 rounded">Heat=0</button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1 mt-1">
+                                <button onclick="AdminMode.setLevel('intermediate')" class="bg-purple-900 hover:bg-purple-800 px-2 py-1 rounded">Level L2</button>
+                                <button onclick="AdminMode.setLevel('apt')" class="bg-purple-900 hover:bg-purple-800 px-2 py-1 rounded">Level L3</button>
+                            </div>
+                        </div>
+                        <div class="border-t border-gray-700 pt-2 mt-2">
+                            <button onclick="AdminMode.fullReset()" class="w-full bg-red-900 hover:bg-red-800 px-2 py-1 rounded">🗑️ Full Reset</button>
+                        </div>
+                    </div>
+                    <div class="text-gray-500 mt-2 text-center">Ctrl+Shift+D to toggle</div>
+                `;
+                document.body.appendChild(panel);
+            },
+            goPhase(phase) { GameEngine.showPhase(phase); },
+            setupPhase1() { GameState.set('phase', 'reconnaissance'); GameEngine.showPhase('reconnaissance'); },
+            setupPhase2() {
+                GameState.state.selectedScheme = 'carding'; GameState.state.hasTorConnection = true;
+                GameState.state.cryptoBalance = 50; GameState.state.cryptoType = 'btc';
+                GameState.state.inventory = [{ id: 'cc_cvv', cost: 30, heat: 25, expiresIn: 3 }];
+                GameState.state.fraudMethod = 'carding'; GameState.save(); GameState.updateUI();
+                GameEngine.showPhase('testing');
+            },
+            setupPhase3() { this.setupPhase2(); GameState.state.cardTestPassed = true; GameState.save(); GameState.updateUI(); GameEngine.showPhase('evasion'); },
+            setupPhase4() { this.setupPhase3(); GameState.state.proxyType = 'residential'; GameState.state.fingerprintStrategy = 'common'; GameState.save(); GameState.updateUI(); GameEngine.showPhase('laundering'); },
+            addMoney() { GameState.state.dollars = (GameState.state.dollars || 0) + 500; GameState.save(); GameState.updateUI(); },
+            addCrypto() { GameState.state.cryptoBalance = (GameState.state.cryptoBalance || 0) + 100; GameState.state.cryptoType = 'btc'; GameState.save(); GameState.updateUI(); },
+            resetHeat() { GameState.state.heat = 0; GameState.save(); GameState.updateUI(); },
+            setLevel(level) { GameState.state.level = level; GameState.save(); GameState.updateUI(); },
+            fullReset() { if (confirm('Reset ALL game data?')) { localStorage.removeItem(GameState.STORAGE_KEY); location.reload(); } }
+        };
+        
+        // =====================================================================
+        // Boot sequence
+        // =====================================================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 1. Load translations first
+            await initI18n();
+            
+            // 2. Init theme
+            if (typeof ThemeManager !== 'undefined') ThemeManager.init();
+            
+            // 3. Init game state
+            if (typeof GameState !== 'undefined') GameState.init();
+            
+            // 4. Init admin
+            AdminMode.init();
+        });
+    </script>
+</body>
+</html>
