@@ -37,7 +37,7 @@
     --theme-success: #7bed9f;
     --theme-border: rgba(255, 105, 180, 0.3);
     --theme-glow: 0 0 15px rgba(255, 105, 180, 0.6);
-    --theme-font: 'Quicksand', 'Comic Sans MS', sans-serif;
+    --theme-font: 'Orbitron', 'Rajdhani', 'Exo 2', sans-serif;
     --theme-header-bg: linear-gradient(135deg, rgba(255, 105, 180, 0.2), rgba(138, 43, 226, 0.2));
     --theme-card-bg: rgba(255, 105, 180, 0.1);
     --theme-button-hover: linear-gradient(135deg, #ff69b4, #9932cc);
@@ -88,7 +88,7 @@
     --theme-success: #38a169;
     --theme-border: rgba(45, 55, 72, 0.2);
     --theme-glow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    --theme-font: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --theme-font: 'Barlow', 'Inter', 'Segoe UI', system-ui, sans-serif;
     --theme-header-bg: #ffffff;
     --theme-card-bg: #ffffff;
     --theme-button-hover: #3182ce;
@@ -541,7 +541,7 @@ footer {
     left: 50%;
     transform: translate(-50%, -50%);
     color: #ff69b4;
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Orbitron', sans-serif;
     font-size: 14px;
     font-weight: bold;
     text-shadow: 0 0 10px #ff69b4;
