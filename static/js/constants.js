@@ -31,13 +31,15 @@ const GAME_CONFIG = {
         CARD_TEST_SOFT_DECLINE: 15,
         CARD_TEST_HARD_DECLINE: 35,
         CHECKOUT_DECLINED: 30,
-        DATACENTER_PROXY: 40
+        RESIDENTIAL_PROXY: 40
     },
     
     // Proxy configuration
+    // Datacenter: expensive commercial server IPs, low detection risk
+    // Residential: cheap home IPs, high detection risk
     PROXY: {
-        datacenter: { cost: 10, heat: 40, riskMod: 1.3 },
-        residential: { cost: 200, heat: 0, riskMod: 0.8 }
+        datacenter: { cost: 200, heat: 0, riskMod: 0.8 },
+        residential: { cost: 10, heat: 40, riskMod: 1.3 }
     },
     
     // Fingerprint strategies
@@ -45,6 +47,7 @@ const GAME_CONFIG = {
         match_victim: { cost: 50, riskMod: 0.6 },
         common: { cost: 20, riskMod: 1.0 },
         rotating: { cost: 100, riskMod: 0.7 },
+        victim_fp: { cost: 60, riskMod: 0.85 },  // Carding + Fullz only: halfway between common & rotating
         unique_generator: { cost: 5, riskMod: 0.9 },
         persistent: { cost: 150, riskMod: 0.8 }
     },
@@ -90,6 +93,16 @@ const GAME_CONFIG = {
             cost: 40, heat: 0, level: 'script_kiddie', 
             expiresIn: 10, successRate: 1.0,
             desc: 'Guide document - never expires quickly'
+        },
+        store_guide: { 
+            cost: 30, heat: 30, level: 'script_kiddie', 
+            expiresIn: 10, successRate: 0.7,
+            desc: 'DIY fake store guide - cheap but leaves traces'
+        },
+        store_template: { 
+            cost: 120, heat: 5, level: 'script_kiddie', 
+            expiresIn: 8, successRate: 0.9,
+            desc: 'Pre-built professional storefront - expensive but clean'
         }
     },
     
@@ -118,18 +131,18 @@ const GAME_CONFIG = {
         refund: {
             icon: '📦',
             color: 'terminal-accent',
-            required: ['method_pdf'],
-            requiredOneOf: [],
-            recommended: [],
+            required: [],
+            requiredOneOf: ['cc_cvv', 'fullz_packet'],
+            recommended: ['method_pdf'],
             minLevel: 'script_kiddie',
             fingerprintType: 'blend',
             riskMod: 0.7
         },
-        triangulation: {
-            icon: '🔺',
+        fake_store: {
+            icon: '🏪',
             color: 'terminal-text',
-            required: ['cc_cvv', 'method_pdf'],
-            requiredOneOf: [],
+            required: ['cc_cvv'],
+            requiredOneOf: ['store_guide', 'store_template'],
             recommended: [],
             minLevel: 'script_kiddie',
             fingerprintType: 'blend',
@@ -159,8 +172,8 @@ const GAME_CONFIG = {
     
     // Card testing probabilities
     CARD_TEST: {
-        APPROVE_THRESHOLD: 0.45,
-        SOFT_DECLINE_THRESHOLD: 0.75,
+        APPROVE_THRESHOLD: 0.60,
+        SOFT_DECLINE_THRESHOLD: 0.82,
         MAX_CONSECUTIVE_DECLINES: 3,
         BUCKET_FILL_PER_TEST: 1
     },
@@ -184,7 +197,8 @@ const GAME_CONFIG = {
             1000: 80
         },
         MANUAL_REVIEW_DETECTION_CHANCE: 0.4,
-        MAX_RISK: 95
+        MAX_RISK: 95,
+        CARD_SWITCH_HEAT_REDUCTION: 10  // Heat reduced when switching to a fresh card
     },
     
     // Bust penalties

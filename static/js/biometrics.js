@@ -17,13 +17,14 @@ const EvasionPhase = {
     // ==========================================================================
     
     init() {
-        // Load scheme from Phase 1
+        // Load scheme from Phase 1 (validate it still exists in config)
         const selectedScheme = GameState.get('selectedScheme');
-        if (selectedScheme) {
+        if (selectedScheme && GAME_CONFIG.SCHEMES[selectedScheme]) {
             this.selectedMethod = selectedScheme;
             GameState.set('fraudMethod', selectedScheme);
         } else {
-            this.selectedMethod = GameState.get('fraudMethod') || null;
+            const fraudMethod = GameState.get('fraudMethod');
+            this.selectedMethod = (fraudMethod && GAME_CONFIG.SCHEMES[fraudMethod]) ? fraudMethod : null;
         }
         
         this.proxyConfigured = !!GameState.get('proxyType');
@@ -98,8 +99,8 @@ const EvasionPhase = {
         const headlines = {
             match: t('fingerprint.headline_match', "🎭 Match Victim's Fingerprint"),
             blend: t('fingerprint.headline_blend', '🌐 Blend In With Common Users'),
-            unique: t('fingerprint.headline_unique', '🎲 Generate Unique Identity'),
-            consistent: t('fingerprint.headline_consistent', '👤 Maintain Consistent Identity')
+            unique: t('fingerprint.headline_unique', '🎲 Generate Unique Fingerprint'),
+            consistent: t('fingerprint.headline_consistent', '👤 Maintain Consistent Fingerprint')
         };
         
         if (sectionTitle) {
@@ -143,18 +144,43 @@ const EvasionPhase = {
     _renderBlendFingerprint(container) {
         const common = GAME_CONFIG.FINGERPRINT.common;
         const rotating = GAME_CONFIG.FINGERPRINT.rotating;
+        const victimFp = GAME_CONFIG.FINGERPRINT.victim_fp;
+        
+        // Check if carding scheme with fullz in inventory → unlock victim's fingerprint
+        const isCarding = this.selectedMethod === 'carding';
+        const hasFullz = GameState.hasItem('fullz_packet');
+        const showVictimFp = isCarding && hasFullz;
+        
+        // Use 3-column grid if victim FP is available, otherwise 2-column
+        const gridCols = showVictimFp ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2';
+        
+        let victimFpHtml = '';
+        if (showVictimFp) {
+            victimFpHtml = `
+                <button 
+                    onclick="EvasionPhase.selectFingerprint('victim_fp')"
+                    class="fingerprint-btn p-4 border-2 border-terminal-warning rounded hover:bg-terminal-warning/20 transition-all text-left"
+                    data-fp="victim_fp"
+                >
+                    <div class="font-bold text-terminal-warning">🎭 ${t('fingerprint.victim_fp', "Victim's Fingerprint")}</div>
+                    <div class="text-xs text-terminal-dim mt-1">${t('fingerprint.victim_fp_desc', 'Uses fullz data to mimic the cardholder. Moderate cost & risk.')}</div>
+                    <div class="text-xs mt-2"><span class="text-terminal-warning">$${victimFp.cost}</span></div>
+                </button>
+            `;
+        }
         
         container.innerHTML = `
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid ${gridCols} gap-4">
                 <button 
                     onclick="EvasionPhase.selectFingerprint('common')"
                     class="fingerprint-btn p-4 border-2 border-terminal-dim rounded hover:border-terminal-text transition-all text-left"
                     data-fp="common"
                 >
-                    <div class="font-bold text-terminal-text">🌐 ${t('fingerprint.common', 'Common Identity')}</div>
+                    <div class="font-bold text-terminal-text">🌐 ${t('fingerprint.common', 'Common Fingerprint')}</div>
                     <div class="text-xs text-terminal-dim mt-1">${t('fingerprint.common_desc', 'Windows 11 + Chrome + US East Coast. Blend in with millions.')}</div>
                     <div class="text-xs mt-2"><span class="text-terminal-text">$${common.cost}</span></div>
                 </button>
+                ${victimFpHtml}
                 <button 
                     onclick="EvasionPhase.selectFingerprint('rotating')"
                     class="fingerprint-btn p-4 border-2 border-terminal-dim rounded hover:border-terminal-accent transition-all text-left"
@@ -191,7 +217,7 @@ const EvasionPhase = {
                 class="fingerprint-btn w-full p-4 border-2 border-purple-500/50 rounded hover:bg-purple-500/20 transition-all text-left"
                 data-fp="persistent"
             >
-                <div class="font-bold text-purple-400">👤 ${t('fingerprint.persistent', 'Persistent Identity')}</div>
+                <div class="font-bold text-purple-400">👤 ${t('fingerprint.persistent', 'Persistent Fingerprint')}</div>
                 <div class="text-xs text-terminal-dim mt-1">${t('fingerprint.persistent_desc', 'Maintains consistent fingerprint. Builds trust over time.')}</div>
                 <div class="text-xs mt-2"><span class="text-terminal-text">$${fp.cost}</span></div>
             </button>
@@ -232,25 +258,25 @@ const EvasionPhase = {
         const container = document.getElementById('proxy-options');
         if (!container) return;
         
-        const dcProxy = GAME_CONFIG.PROXY.datacenter;
         const resProxy = GAME_CONFIG.PROXY.residential;
+        const dcProxy = GAME_CONFIG.PROXY.datacenter;
         
         container.innerHTML = `
             <button 
-                onclick="EvasionPhase.selectProxy('datacenter')"
+                onclick="EvasionPhase.selectProxy('residential')"
                 class="p-4 border border-terminal-dim rounded hover:border-terminal-warning transition-all text-left"
             >
-                <div class="font-bold text-terminal-warning mb-1">${t('evasion.proxy.datacenter', 'Datacenter Proxy')}</div>
-                <div class="text-xs text-terminal-dim">${t('evasion.proxy.datacenter_desc', 'Cheap, High Detection Risk')}</div>
-                <div class="text-xs text-terminal-warning mt-2">+${dcProxy.heat}% ${t('common.base_heat', 'Base Heat')}</div>
+                <div class="font-bold text-terminal-warning mb-1">${t('evasion.proxy.residential', 'Residential Proxy')}</div>
+                <div class="text-xs text-terminal-dim">${t('evasion.proxy.residential_desc', 'Cheap ($10), High Detection Risk')}</div>
+                <div class="text-xs text-terminal-warning mt-2">+${resProxy.heat}% ${t('common.base_heat', 'Base Heat')}</div>
             </button>
             <button 
-                onclick="EvasionPhase.selectProxy('residential')"
+                onclick="EvasionPhase.selectProxy('datacenter')"
                 class="p-4 border border-terminal-dim rounded hover:border-terminal-text transition-all text-left"
             >
-                <div class="font-bold text-terminal-text mb-1">${t('evasion.proxy.residential', 'Residential Proxy')}</div>
-                <div class="text-xs text-terminal-dim">${t('evasion.proxy.residential_desc', 'Expensive, Low Detection Risk')}</div>
-                <div class="text-xs text-terminal-text mt-2">+${resProxy.heat}% ${t('common.base_heat', 'Base Heat')}</div>
+                <div class="font-bold text-terminal-text mb-1">${t('evasion.proxy.datacenter', 'Datacenter Proxy')}</div>
+                <div class="text-xs text-terminal-dim">${t('evasion.proxy.datacenter_desc', 'Expensive ($200), Low Detection Risk')}</div>
+                <div class="text-xs text-terminal-text mt-2">+${dcProxy.heat}% ${t('common.base_heat', 'Base Heat')}</div>
             </button>
         `;
     },
@@ -273,7 +299,7 @@ const EvasionPhase = {
             GameState.addHeat(proxyConfig.heat, 'proxy_selection');
             
             if (GameState.get('heat') >= GAME_CONFIG.HEAT.BUST_THRESHOLD) {
-                setTimeout(() => GameEngine.getBusted('datacenter_proxy_detected'), 500);
+                setTimeout(() => GameEngine.getBusted('residential_proxy_detected'), 500);
                 return;
             }
         }
@@ -294,9 +320,10 @@ const EvasionPhase = {
         
         if (proxyType && statusDiv && typeSpan) {
             const proxyName = t(`evasion.proxy.${proxyType}`, proxyType);
-            const icon = proxyType === 'residential' ? '✓' : '⚠️';
+            // Datacenter = safe (expensive), Residential = risky (cheap)
+            const icon = proxyType === 'datacenter' ? '✓' : '⚠️';
             typeSpan.textContent = `${icon} ${proxyName}`;
-            typeSpan.className = proxyType === 'residential' ? 'font-bold ml-2 text-terminal-text' : 'font-bold ml-2 text-terminal-warning';
+            typeSpan.className = proxyType === 'datacenter' ? 'font-bold ml-2 text-terminal-text' : 'font-bold ml-2 text-terminal-warning';
             statusDiv.classList.remove('hidden');
         }
     },
@@ -321,6 +348,8 @@ const EvasionPhase = {
 
 const LaunderingPhase = {
     currentAmount: 0,
+    selectedCardIdx: -1,   // Index into tested cards array
+    lastUsedCardNum: null,  // cardNumber of last card used for checkout
     
     init() {
         const heat = GameState.get('heat') || 0;
@@ -329,7 +358,13 @@ const LaunderingPhase = {
             return;
         }
         
+        this.selectedCardIdx = -1;
+        this.lastUsedCardNum = null;
         this.renderCheckout();
+    },
+    
+    _getTestedCards() {
+        return (GameState.get('inventory') || []).filter(i => i.id === 'tested_card');
     },
     
     renderCheckout() {
@@ -339,12 +374,26 @@ const LaunderingPhase = {
         const method = GameState.get('fraudMethod');
         const methodName = t(`schemes.${method}.name`, method);
         const amounts = GAME_CONFIG.CASHOUT.AMOUNTS;
+        const testedCards = this._getTestedCards();
+        const hasCards = testedCards.length > 0;
+        
+        // Card selection UI
+        const cardSelectionHtml = hasCards
+            ? this._renderCardSelection(testedCards)
+            : `<div class="bg-terminal-danger/10 border border-terminal-danger/30 rounded p-3 mb-4 text-center">
+                    <div class="text-terminal-danger font-bold mb-1">⚠️ ${t('cashout.no_cards', 'No Tested Cards!')}</div>
+                    <div class="text-xs text-terminal-dim">${t('cashout.no_cards_desc', 'You have no tested cards left. Completing round with current earnings.')}</div>
+                    <button onclick="GameEngine.completeRound()" class="btn-terminal mt-3">✓ ${t('cashout.complete_round', 'Complete Round')}</button>
+               </div>`;
         
         container.innerHTML = `
             <div class="bg-terminal-dim/20 rounded p-3 mb-4 text-sm">
                 <span class="font-bold">${methodName}</span>
             </div>
             
+            ${cardSelectionHtml}
+            
+            ${hasCards ? `
             <div class="text-center">
                 <div class="text-4xl mb-4">🎁</div>
                 <div class="text-lg mb-2">${t('cashout.checkout_title', 'Gift Card Purchase')}</div>
@@ -366,17 +415,70 @@ const LaunderingPhase = {
                 
                 <div id="checkout-result" class="mb-4 min-h-16"></div>
                 
-                <button onclick="LaunderingPhase.attemptCheckout()" class="btn-terminal px-8 py-3">
-                    💳 ${t('buttons.confirm', 'Complete Purchase')}
+                <button id="checkout-btn" onclick="LaunderingPhase.attemptCheckout()" class="btn-terminal px-8 py-3" ${this.selectedCardIdx < 0 ? 'disabled' : ''}>
+                    💳 ${this.selectedCardIdx < 0 ? t('cashout.select_card_first', 'Select a Card First') : t('buttons.confirm', 'Complete Purchase')}
                 </button>
                 
                 <div class="mt-4 text-xs text-terminal-dim">
                     ${t('heat_meter.title', 'Heat')}: <span id="current-heat">${GameState.get('heat')}%</span>
                 </div>
-            </div>
+            </div>` : ''}
         `;
         
-        this.updateRiskPreview();
+        if (hasCards) this.updateRiskPreview();
+    },
+    
+    _renderCardSelection(testedCards) {
+        const switchReduction = GAME_CONFIG.CASHOUT.CARD_SWITCH_HEAT_REDUCTION;
+        
+        return `
+            <div class="mb-4">
+                <div class="text-sm font-bold mb-2 text-center">💳 ${t('cashout.select_card', 'Select a Card for This Transaction')}</div>
+                <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-2 mb-3 text-xs text-center text-terminal-dim">
+                    ${t('cashout.switch_hint', 'Switching to a different card reduces heat by')} <span class="text-green-400 font-bold">-${switchReduction}%</span>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    ${testedCards.map((card, idx) => {
+                        const isSelected = idx === this.selectedCardIdx;
+                        const isFresh = this.lastUsedCardNum !== null && card.cardNumber !== this.lastUsedCardNum;
+                        const freshBadge = isFresh ? `<span class="text-green-400 text-xs">🔄 ${t('cashout.fresh', 'Fresh')}</span>` : '';
+                        return `
+                            <button 
+                                onclick="LaunderingPhase.selectCard(${idx})"
+                                class="p-3 border-2 ${isSelected ? 'border-terminal-accent bg-terminal-accent/20' : 'border-terminal-dim'} rounded hover:border-terminal-accent transition-all text-center"
+                            >
+                                <div class="text-2xl mb-1">💳</div>
+                                <div class="text-xs font-bold">${card.name || 'Card #' + card.cardNumber}</div>
+                                ${freshBadge}
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    },
+    
+    selectCard(idx) {
+        const testedCards = this._getTestedCards();
+        if (idx < 0 || idx >= testedCards.length) return;
+        
+        this.selectedCardIdx = idx;
+        const selectedCard = testedCards[idx];
+        
+        // If switching to a different card than last used → reduce heat
+        if (this.lastUsedCardNum !== null && selectedCard.cardNumber !== this.lastUsedCardNum) {
+            const reduction = GAME_CONFIG.CASHOUT.CARD_SWITCH_HEAT_REDUCTION;
+            const currentHeat = GameState.get('heat') || 0;
+            GameState.setHeat(Math.max(0, currentHeat - reduction));
+            Message.success(`🔄 ${t('cashout.switched_card', 'Switched card!')} -${reduction}% ${t('heat_meter.title', 'heat')}`);
+            
+            // Update heat display
+            const heatEl = document.getElementById('current-heat');
+            if (heatEl) heatEl.textContent = `${GameState.get('heat')}%`;
+        }
+        
+        // Re-render card selection to highlight & update checkout button
+        this.renderCheckout();
     },
     
     updateRiskPreview() {
@@ -387,7 +489,7 @@ const LaunderingPhase = {
         const baseHeat = state.heat || 0;
         
         // Amount-based risk
-        const amountRisk = GAME_CONFIG.CASHOUT.RISK_BY_AMOUNT[amount] || 50;
+        const amountRisk = GAME_CONFIG.CASHOUT.RISK_BY_AMOUNT[amount] ?? 50;
         
         // Method modifier
         const method = state.fraudMethod;
@@ -439,6 +541,13 @@ const LaunderingPhase = {
     },
     
     attemptCheckout() {
+        // Must have a card selected
+        const testedCards = this._getTestedCards();
+        if (this.selectedCardIdx < 0 || this.selectedCardIdx >= testedCards.length) {
+            Message.error(t('cashout.select_card_first', 'Select a card first!'));
+            return;
+        }
+        
         const amountEl = document.getElementById('checkout-amount');
         const amount = parseInt(amountEl?.value) || 100;
         const resultEl = document.getElementById('checkout-result');
@@ -464,14 +573,45 @@ const LaunderingPhase = {
         handlers[result]();
     },
     
+    /** Consume the selected card from inventory */
+    _consumeSelectedCard() {
+        const testedCards = this._getTestedCards();
+        if (this.selectedCardIdx < 0 || this.selectedCardIdx >= testedCards.length) return;
+        
+        const usedCard = testedCards[this.selectedCardIdx];
+        this.lastUsedCardNum = usedCard.cardNumber;
+        
+        // Remove this specific card from inventory
+        const inventory = GameState.get('inventory') || [];
+        let removed = false;
+        const newInventory = inventory.filter(item => {
+            if (!removed && item.id === 'tested_card' && item.cardNumber === usedCard.cardNumber) {
+                removed = true;
+                return false;
+            }
+            return true;
+        });
+        GameState.set('inventory', newInventory);
+        
+        // Reset selection
+        this.selectedCardIdx = -1;
+    },
+    
     _handleApproved(resultEl, amount) {
+        this._consumeSelectedCard();
+        const remainingCards = this._getTestedCards();
+        
         if (resultEl) {
+            const moreBtn = remainingCards.length > 0
+                ? `<button onclick="LaunderingPhase.renderCheckout()" class="btn-terminal">🎁 ${t('cashout.cash_out_more', 'Cash Out More')} (${remainingCards.length} ${t('cashout.cards_left', 'cards left')})</button>`
+                : '';
+            
             resultEl.innerHTML = `
                 <div class="text-terminal-text text-2xl font-bold mb-2">✓ ${t('cashout.approved', 'APPROVED!')}</div>
                 <div class="text-sm">${t('cashout.gift_card_code', 'Gift card code')}: ${this._generateCode()}</div>
                 <div class="text-xs text-terminal-dim mt-2">+$${amount} ${t('cashout.to_payout', 'to your payout')}</div>
                 <div class="mt-4 flex justify-center gap-4">
-                    <button onclick="LaunderingPhase.renderCheckout()" class="btn-terminal">🎁 ${t('cashout.cash_out_more', 'Cash Out More')}</button>
+                    ${moreBtn}
                     <button onclick="GameEngine.completeRound()" class="btn-terminal success">✓ ${t('cashout.complete_round', 'Complete Round')}</button>
                 </div>
             `;
@@ -497,10 +637,19 @@ const LaunderingPhase = {
     },
     
     _handleDeclined(resultEl) {
+        this._consumeSelectedCard(); // Card is burned on decline
+        const remainingCards = this._getTestedCards();
+        
         if (resultEl) {
+            const retryHint = remainingCards.length > 0
+                ? `<div class="mt-3"><button onclick="LaunderingPhase.renderCheckout()" class="btn-terminal text-sm">🔄 ${t('cashout.try_another_card', 'Try Another Card')} (${remainingCards.length} ${t('cashout.cards_left', 'left')})</button></div>`
+                : `<div class="mt-3 text-terminal-dim text-xs">${t('cashout.no_more_cards', 'No more cards available.')}</div>
+                   <div class="mt-2"><button onclick="GameEngine.completeRound()" class="btn-terminal text-sm">✓ ${t('cashout.complete_round', 'Complete Round')}</button></div>`;
+            
             resultEl.innerHTML = `
                 <div class="text-terminal-danger text-2xl font-bold">✗ ${t('cashout.declined', 'DECLINED')}</div>
-                <div class="text-xs text-terminal-dim mt-2">${t('cashout.transaction_blocked', 'Transaction blocked.')} +${GAME_CONFIG.HEAT.CHECKOUT_DECLINED}% ${t('heat_meter.title', 'heat')}.</div>
+                <div class="text-xs text-terminal-dim mt-2">${t('cashout.transaction_blocked', 'Transaction blocked. Card burned.')} +${GAME_CONFIG.HEAT.CHECKOUT_DECLINED}% ${t('heat_meter.title', 'heat')}.</div>
+                ${retryHint}
             `;
         }
         
@@ -519,6 +668,7 @@ const LaunderingPhase = {
         const resultEl = document.getElementById('checkout-result');
         
         if (Math.random() < GAME_CONFIG.CASHOUT.MANUAL_REVIEW_DETECTION_CHANCE) {
+            this._consumeSelectedCard(); // Card is burned on detection too
             if (resultEl) {
                 resultEl.innerHTML = `
                     <div class="text-terminal-danger text-2xl font-bold">🚨 ${t('cashout.detected', 'DETECTED!')}</div>
@@ -527,13 +677,20 @@ const LaunderingPhase = {
             }
             setTimeout(() => GameEngine.getBusted('manual_review_detected'), 2000);
         } else {
+            this._consumeSelectedCard();
+            const remainingCards = this._getTestedCards();
+            
             if (resultEl) {
+                const moreBtn = remainingCards.length > 0
+                    ? `<button onclick="LaunderingPhase.renderCheckout()" class="btn-terminal">🎁 ${t('cashout.cash_out_more', 'Cash Out More')} (${remainingCards.length} ${t('cashout.cards_left', 'cards left')})</button>`
+                    : '';
+                
                 resultEl.innerHTML = `
                     <div class="text-terminal-text text-2xl font-bold mb-2">✓ ${t('cashout.approved_after_review', 'APPROVED (after review)')}</div>
                     <div class="text-sm">${t('cashout.gift_card_code', 'Gift card code')}: ${this._generateCode()}</div>
                     <div class="text-xs text-terminal-dim mt-2">+$${this.currentAmount} ${t('cashout.lucky', 'Lucky!')}</div>
                     <div class="mt-4 flex justify-center gap-4">
-                        <button onclick="LaunderingPhase.renderCheckout()" class="btn-terminal">🎁 ${t('cashout.cash_out_more', 'Cash Out More')}</button>
+                        ${moreBtn}
                         <button onclick="GameEngine.completeRound()" class="btn-terminal success">✓ ${t('cashout.complete_round', 'Complete Round')}</button>
                     </div>
                 `;

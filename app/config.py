@@ -33,8 +33,8 @@ class CryptoType(str, Enum):
 
 class ProxyType(str, Enum):
     """Proxy infrastructure types"""
-    DATACENTER = "datacenter"    # Cheap, high detection
-    RESIDENTIAL = "residential"  # Expensive, low detection
+    DATACENTER = "datacenter"    # Expensive, low detection
+    RESIDENTIAL = "residential"  # Cheap, high detection
 
 
 class Settings(BaseSettings):
@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     debug: bool = False
     
     # Script versioning - increment to bust browser cache
-    script_version: str = "21"
+    script_version: str = "26"
     
     # Server
     host: str = "0.0.0.0"

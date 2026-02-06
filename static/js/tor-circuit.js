@@ -162,6 +162,14 @@ const ReconPhase = {
     init() {
         const savedScheme = GameState.get('selectedScheme');
         
+        // Validate saved scheme still exists in config (handles renames/removals)
+        if (savedScheme && !GAME_CONFIG.SCHEMES[savedScheme]) {
+            console.warn(`Saved scheme "${savedScheme}" no longer exists, clearing`);
+            GameState.set('selectedScheme', null);
+            this._showSchemeSelection();
+            return;
+        }
+        
         if (savedScheme) {
             this.selectedScheme = savedScheme;
             this._hideSchemeSelection();
@@ -416,16 +424,21 @@ const ReconPhase = {
     
     _getRelevantItems(schemeConfig) {
         if (!schemeConfig) {
+            // Fallback: show all items if no valid scheme (shouldn't happen in normal flow)
+            console.warn('No scheme config for marketplace — showing all items');
             return Object.entries(GAME_CONFIG.ITEMS).map(([id, item]) => ({ id, ...item }));
         }
         
+        // Only show items relevant to the selected scheme
         const relevantIds = [
             ...schemeConfig.required,
             ...(schemeConfig.requiredOneOf || []),
             ...schemeConfig.recommended
         ];
         
-        return relevantIds.map(id => ({ id, ...GAME_CONFIG.ITEMS[id] })).filter(item => item.cost);
+        return relevantIds
+            .filter(id => GAME_CONFIG.ITEMS[id])  // Defensive: skip unknown item IDs
+            .map(id => ({ id, ...GAME_CONFIG.ITEMS[id] }));
     },
     
     _renderSchemeHeader(state, schemeConfig) {

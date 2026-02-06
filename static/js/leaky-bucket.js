@@ -178,10 +178,13 @@ const LeakyBucket = {
 const TestingPhase = {
     cardTested: false,
     consecutiveDeclines: 0,
+    cardCounter: 0,
     
     init() {
         this.cardTested = GameState.get('cardTestPassed') || false;
         this.consecutiveDeclines = 0;
+        // Count existing tested cards to continue numbering
+        this.cardCounter = (GameState.get('inventory') || []).filter(i => i.id === 'tested_card').length;
         
         this.render();
         this._checkCanAdvance();
@@ -196,11 +199,20 @@ const TestingPhase = {
         const cardSection = document.getElementById('card-test-ui');
         if (!cardSection) return;
         
+        const testedCards = (GameState.get('inventory') || []).filter(i => i.id === 'tested_card');
+        const cardCountHtml = testedCards.length > 0
+            ? `<div id="tested-card-count" class="mt-3 p-2 bg-green-500/10 border border-green-500/30 rounded text-sm">
+                    <span class="text-green-400 font-bold">💳 ${testedCards.length}</span> 
+                    <span class="text-terminal-dim">${t('card_test.cards_ready', 'card(s) ready for cash out')}</span>
+                    <div class="text-xs text-terminal-dim mt-1">${t('card_test.cards_hint', 'More cards = more cashout attempts. Switch cards to reduce heat!')}</div>
+               </div>`
+            : '';
+        
         cardSection.innerHTML = `
             <div class="text-center">
                 <div class="bg-terminal-accent/20 border-2 border-terminal-accent rounded p-4 mb-4">
-                    <div class="text-lg font-bold text-terminal-accent mb-1">🎯 ${t('card_test.goal', 'GOAL: Get 1 Approved Card')}</div>
-                    <div class="text-xs text-terminal-dim">${t('card_test.goal_desc', "Each test fills the rate limiter. Don't overflow!")}</div>
+                    <div class="text-lg font-bold text-terminal-accent mb-1">🎯 ${t('card_test.goal', 'GOAL: Test Cards for Cash Out')}</div>
+                    <div class="text-xs text-terminal-dim">${t('card_test.goal_desc', "Each approved card can be used once during cash out. Test more for extra attempts!")}</div>
                 </div>
                 
                 <div class="text-5xl mb-3">💳</div>
@@ -208,7 +220,7 @@ const TestingPhase = {
                 
                 <div id="card-result" class="h-12 flex items-center justify-center mb-4">
                     ${this.cardTested 
-                        ? `<span class="text-green-400 text-xl font-bold">✓ ${t('card_test.card_verified', 'CARD VERIFIED - Ready to proceed!')}</span>` 
+                        ? `<span class="text-green-400 text-xl font-bold">✓ ${t('card_test.card_verified', 'CARD VERIFIED - Test more or proceed!')}</span>` 
                         : `<span class="text-terminal-dim">${t('card_test.click_to_test', 'Click below to test a card')}</span>`}
                 </div>
                 
@@ -219,6 +231,8 @@ const TestingPhase = {
                 >
                     ${this.cardTested ? `✓ ${t('card_test.test_another', 'Test Another Card')}` : `🧪 ${t('card_test.test_card', 'Test Card')}`}
                 </button>
+                
+                ${cardCountHtml}
                 
                 <div class="mt-4 text-sm">
                     <span class="text-terminal-dim">${t('card_test.consecutive_declines', 'Consecutive Declines')}:</span>
@@ -294,14 +308,27 @@ const TestingPhase = {
     _handleApproval(resultEl) {
         this.consecutiveDeclines = 0;
         this.cardTested = true;
+        this.cardCounter++;
         GameState.set('cardTestPassed', true);
         
+        // Add tested card to inventory (usable in Phase 4 cash out)
+        const cardLabel = `Card #${this.cardCounter}`;
+        GameState.addToInventory({
+            id: 'tested_card',
+            name: cardLabel,
+            cardNumber: this.cardCounter,
+            cost: 0,
+            heat: 0,
+            expiresIn: 1
+        });
+        
         if (resultEl) {
-            resultEl.innerHTML = `<span class="text-green-400 text-xl font-bold animate-pulse">✓ ${t('card_test.approved_valid', 'APPROVED - Card is valid!')}</span>`;
+            resultEl.innerHTML = `<span class="text-green-400 text-xl font-bold animate-pulse">✓ ${cardLabel} ${t('card_test.approved_valid', 'APPROVED - Added to inventory!')}</span>`;
         }
         
         GameState.addHeat(GAME_CONFIG.HEAT.CARD_TEST_APPROVE, 'card_test');
         this._checkCanAdvance();
+        this._renderCardTestUI(); // Re-render to update card count
         
         const btn = document.getElementById('test-card-btn');
         if (btn) {

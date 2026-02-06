@@ -197,25 +197,25 @@
                                 <span class="font-bold text-terminal-accent">📦 {{ t.schemes.refund.name if t.schemes else 'Refund Fraud' }}</span>
                                 <span class="text-xs px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded">L1</span>
                             </div>
-                            <div class="text-xs text-terminal-dim mb-3">{{ t.schemes.refund.desc if t.schemes else 'Claim FTID, empty box, or DNA' }}</div>
+                            <div class="text-xs text-terminal-dim mb-3">{{ t.schemes.refund.desc if t.schemes else 'Buy items, claim not received, keep both' }}</div>
                             <div class="text-xs space-y-1">
                                 <div><span class="text-terminal-accent">{{ t.schemes.risk if t.schemes else 'Risk' }}: {{ t.schemes.risk_low if t.schemes else 'Low' }}</span> | <span class="text-terminal-text">{{ t.schemes.payout_medium if t.schemes else '$$ Medium' }}</span></div>
-                                <div class="text-terminal-accent">{{ t.schemes.requires if t.schemes else 'Requires' }}: {{ t.schemes.refund.requires if t.schemes else 'Method Guide' }}</div>
+                                <div class="text-terminal-accent">{{ t.schemes.requires if t.schemes else 'Requires' }}: {{ t.schemes.refund.requires if t.schemes else 'CC/CVV or Fullz' }}</div>
                             </div>
                         </button>
                         <button 
-                            onclick="ReconPhase.selectScheme('triangulation')"
+                            onclick="ReconPhase.selectScheme('fake_store')"
                             class="scheme-card p-4 border-2 border-terminal-dim rounded hover:border-terminal-text transition-all text-left relative"
-                            data-scheme="triangulation"
+                            data-scheme="fake_store"
                         >
                             <div class="flex justify-between items-start mb-2">
-                                <span class="font-bold text-terminal-text">🔺 {{ t.schemes.triangulation.name if t.schemes else 'Triangulation' }}</span>
+                                <span class="font-bold text-terminal-text">🏪 {{ t.schemes.fake_store.name if t.schemes else 'Fake Store' }}</span>
                                 <span class="text-xs px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded">L1</span>
                             </div>
-                            <div class="text-xs text-terminal-dim mb-3">{{ t.schemes.triangulation.desc if t.schemes else 'Set up fake store, take orders' }}</div>
+                            <div class="text-xs text-terminal-dim mb-3">{{ t.schemes.fake_store.desc if t.schemes else 'Set up fake online store, fulfill orders with stolen cards' }}</div>
                             <div class="text-xs space-y-1">
-                                <div><span class="text-terminal-warning">{{ t.schemes.risk if t.schemes else 'Risk' }}: {{ t.schemes.risk_medium if t.schemes else 'Medium' }}</span> | <span class="text-terminal-text">{{ t.schemes.payout_low if t.schemes else '$ Low' }}</span></div>
-                                <div class="text-terminal-accent">{{ t.schemes.requires if t.schemes else 'Requires' }}: {{ t.schemes.triangulation.requires if t.schemes else 'CC/CVV, Method Guide' }}</div>
+                                <div><span class="text-terminal-warning">{{ t.schemes.risk if t.schemes else 'Risk' }}: {{ t.schemes.risk_medium if t.schemes else 'Medium' }}</span> | <span class="text-terminal-text">{{ t.schemes.payout_medium if t.schemes else '$$ Medium' }}</span></div>
+                                <div class="text-terminal-accent">{{ t.schemes.requires if t.schemes else 'Requires' }}: {{ t.schemes.fake_store.requires if t.schemes else 'CC/CVV + Store Guide or Template' }}</div>
                             </div>
                         </button>
                         <button 
@@ -448,7 +448,7 @@
                     {{ t.evasion.title if t.evasion else 'Phase 3: Evasion' }}
                 </h2>
                 <p class="text-sm text-terminal-dim">
-                    {{ t.evasion.subtitle if t.evasion else 'Configure your attack method and digital identity' }}
+                    {{ t.evasion.subtitle if t.evasion else 'Configure your digital fingerprint to avoid detection' }}
                 </p>
             </div>
             
@@ -494,13 +494,13 @@
                             <div class="text-xs"><span class="text-terminal-accent">Risk: Low</span> | <span class="text-terminal-text">$$ Medium</span></div>
                         </button>
                         <button 
-                            onclick="EvasionPhase.selectMethod('triangulation')"
+                            onclick="EvasionPhase.selectMethod('fake_store')"
                             class="method-card p-3 border-2 border-terminal-dim rounded hover:border-terminal-text transition-all text-left"
-                            data-method="triangulation"
+                            data-method="fake_store"
                         >
-                            <div class="font-bold text-terminal-text mb-1 text-sm">🔺 Triangulation</div>
-                            <div class="text-xs text-terminal-dim mb-2">Fake store middleman scheme</div>
-                            <div class="text-xs"><span class="text-terminal-warning">Risk: Medium</span> | <span class="text-terminal-text">$ Low</span></div>
+                            <div class="font-bold text-terminal-text mb-1 text-sm">🏪 Fake Store</div>
+                            <div class="text-xs text-terminal-dim mb-2">Set up fake online store, fulfill with stolen cards</div>
+                            <div class="text-xs"><span class="text-terminal-warning">Risk: Medium</span> | <span class="text-terminal-text">$$ Medium</span></div>
                         </button>
                         <button 
                             onclick="EvasionPhase.selectMethod('promo')"
@@ -553,7 +553,7 @@
                     <!-- Educational Info -->
                     <div class="bg-terminal-accent/10 border border-terminal-accent/30 rounded p-3 mb-4 text-sm">
                         <p class="text-terminal-dim text-xs leading-relaxed">
-                            {{ t.evasion.proxy.explanation if t.evasion else 'Residential proxies are IP addresses from real homes - expensive but hard to detect. Datacenter proxies are cheap but often flagged by fraud systems.' }}
+                            {{ t.evasion.proxy.explanation if t.evasion else 'Datacenter proxies use commercial server IPs - expensive but low detection risk. Residential proxies use home IPs - cheap but often flagged by fraud detection systems.' }}
                         </p>
                     </div>
                     
@@ -615,7 +615,7 @@
         <p id="bust-reason" class="text-terminal-dim mb-8"></p>
         
         <button 
-            onclick="GameEngine.startNewGame()"
+            onclick="GameEngine.continueAfterBust()"
             class="mt-8 px-8 py-3 bg-terminal-text/10 border-2 border-terminal-text text-terminal-text font-bold rounded hover:bg-terminal-text hover:text-black transition-all"
         >
             {{ t.buttons.retry if t.buttons else 'Try Again' }}
@@ -669,13 +669,14 @@ const AdminMode = {
     enabled: false,
     
     init() {
-        // Enable via URL param ?admin=1 or keyboard shortcut Ctrl+Shift+A
+        // Enable via URL param ?admin=1 or keyboard shortcut Ctrl+Shift+D
         if (new URLSearchParams(window.location.search).get('admin') === '1') {
             this.enable();
         }
         
         document.addEventListener('keydown', (e) => {
-            if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+            if (e.ctrlKey && e.shiftKey && e.key === 'D') {
+                e.preventDefault();
                 this.toggle();
             }
         });
@@ -747,7 +748,7 @@ const AdminMode = {
                 </div>
             </div>
             
-            <div class="text-gray-500 mt-2 text-center">Ctrl+Shift+A to toggle</div>
+            <div class="text-gray-500 mt-2 text-center">Ctrl+Shift+D to toggle</div>
         `;
         document.body.appendChild(panel);
     },

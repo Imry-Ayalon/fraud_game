@@ -34,7 +34,7 @@
     "tips_title": "💡 Tips",
     "tip1": "Cheaper items expire faster - use them quickly!",
     "tip2": "Fullz cost more but have higher success rates.",
-    "tip3": "Residential proxies cost more but add no heat.",
+    "tip3": "Datacenter proxies cost more but add no heat.",
     "tip4": "When heat is high, consider aborting to save your money.",
     "close": "Got it!"
   },
@@ -148,7 +148,7 @@
   },
   "evasion": {
     "title": "Phase 3: Evasion",
-    "subtitle": "Configure your digital identity to match the victim",
+    "subtitle": "Configure your digital fingerprint to avoid detection",
     "select_method_first": "Select a fraud method first to see fingerprint options.",
     "fingerprint": {
       "title": "Device Fingerprint Strategy",
@@ -162,12 +162,12 @@
     "proxy": {
       "title": "Proxy Selection",
       "datacenter": "Datacenter Proxy",
-      "datacenter_desc": "Cheap ($10), High Detection Risk",
+      "datacenter_desc": "Expensive ($200), Low Detection Risk",
       "residential": "Residential Proxy",
-      "residential_desc": "Expensive ($200), Low Detection Risk",
+      "residential_desc": "Cheap ($10), High Detection Risk",
       "geo_hop": "WARNING: Geo-Hopping Detected",
       "configured": "proxy configured!",
-      "explanation": "A residential proxy is an IP from a real home - expensive but hard to detect. A datacenter proxy is cheap but often flagged by fraud systems."
+      "explanation": "A datacenter proxy uses commercial server IPs - expensive but low detection risk. A residential proxy uses home IPs - cheap but often flagged by fraud detection systems."
     },
     "cookies": {
       "title": "Session Import",
@@ -287,6 +287,14 @@
     "method_pdf": {
       "name": "Method PDF",
       "desc": "Guide: How to cash out. Old methods are patched, private ones work."
+    },
+    "store_guide": {
+      "name": "Store Guide",
+      "desc": "DIY guide for setting up a fake storefront. Cheap but leaves digital traces."
+    },
+    "store_template": {
+      "name": "Store Template",
+      "desc": "Pre-built professional storefront with payment processing. Expensive but looks legitimate."
     }
   },
   "messages": {
@@ -298,8 +306,18 @@
     "heat_warning": "Warning: Heat rising. Consider slowing down.",
     "heat_critical": "CRITICAL: Heat at dangerous levels!",
     "busted": "BUSTED! You've been detected.",
-    "round_complete": "Round complete. Calculating profits...",
-    "level_up": "LEVEL UP! New targets and tools unlocked."
+    "round_complete": "Round complete!",
+    "level_up": "Level Up!",
+    "not_enough_dollars": "Not enough dollars!",
+    "not_enough_crypto": "Not enough crypto!",
+    "purchased": "Purchased",
+    "exchanged": "Exchanged",
+    "reason": "Reason",
+    "lost": "Lost",
+    "requires_level": "Requires level",
+    "need": "Need",
+    "missing": "Missing",
+    "items_expired": "Items expired"
   },
   "buttons": {
     "start": "Start",
@@ -351,22 +369,22 @@
       "name": "Carding",
       "short": "Carding",
       "desc": "Use stolen cards to buy gift cards, electronics, and resell for cash",
-      "fingerprint_tip": "For carding, blend in with common profiles or rapidly change identity to avoid pattern detection.",
+      "fingerprint_tip": "For carding, blend in with common fingerprints or rapidly change fingerprint to avoid pattern detection. If you have Fullz, you can also mimic the victim's fingerprint.",
       "requires": "CC/CVV, Fullz"
     },
     "refund": {
       "name": "Refund Fraud",
       "short": "Refund",
-      "desc": "Claim FTID, empty box, or DNA to keep items and get refunds",
-      "fingerprint_tip": "For refund fraud, use a believable common profile. You're pretending to be a real customer.",
-      "requires": "Method Guide"
+      "desc": "Buy items with stolen cards, claim not received, keep both the item and the refund",
+      "fingerprint_tip": "For refund fraud, use a believable common fingerprint. You're pretending to be a real customer.",
+      "requires": "CC/CVV or Fullz"
     },
-    "triangulation": {
-      "name": "Triangulation",
-      "short": "Triangulation",
-      "desc": "Set up fake store, take orders, fulfill with stolen cards",
-      "fingerprint_tip": "For triangulation, blend in as a normal shopper. The victim is the real customer.",
-      "requires": "CC/CVV, Method Guide"
+    "fake_store": {
+      "name": "Fake Store",
+      "short": "Fake Store",
+      "desc": "Set up a fake online store, take real orders, fulfill with stolen cards and pocket the difference",
+      "fingerprint_tip": "For fake store fraud, blend in as a normal shopper. The victim is the real customer placing the order.",
+      "requires": "CC/CVV + Store Guide or Template"
     },
     "promo": {
       "name": "Promo Abuse",
@@ -417,19 +435,6 @@
     "success_rate": "success",
     "rounds": "rounds"
   },
-  "messages": {
-    "not_enough_dollars": "Not enough dollars!",
-    "not_enough_crypto": "Not enough crypto!",
-    "purchased": "Purchased",
-    "exchanged": "Exchanged",
-    "round_complete": "Round complete!",
-    "level_up": "Level Up!",
-    "reason": "Reason",
-    "lost": "Lost",
-    "requires_level": "Requires level",
-    "need": "Need",
-    "missing": "Missing"
-  },
   "rate_limiter": {
     "title": "Rate Limiter",
     "explanation": "Banks use 'Leaky Bucket' algorithms to detect rapid fraudulent attempts.",
@@ -453,18 +458,20 @@
     "tip": "Wait between tests to let the bucket drain!"
   },
   "card_test": {
-    "goal": "GOAL: Get 1 Approved Card",
-    "goal_desc": "Each test fills the rate limiter. Don't overflow!",
+    "goal": "GOAL: Test Cards for Cash Out",
+    "goal_desc": "Each approved card can be used once during cash out. Test more for extra attempts!",
     "test_transaction": "Test Transaction",
-    "card_verified": "CARD VERIFIED - Ready to proceed!",
+    "card_verified": "CARD VERIFIED - Test more or proceed!",
     "click_to_test": "Click below to test a card",
     "test_card": "Test Card",
     "test_another": "Test Another Card",
     "consecutive_declines": "Consecutive Declines",
     "busted": "BUSTED",
-    "approved_valid": "APPROVED - Card is valid!",
+    "approved_valid": "APPROVED - Added to inventory!",
     "soft_decline_retry": "Soft Decline - Try again!",
-    "hard_decline_flagged": "HARD DECLINE - Card flagged!"
+    "hard_decline_flagged": "HARD DECLINE - Card flagged!",
+    "cards_ready": "card(s) ready for cash out",
+    "cards_hint": "More cards = more cashout attempts. Switch cards to reduce heat!"
   },
   "cashout": {
     "title": "Phase 4: Cash Out",
@@ -481,47 +488,47 @@
     "risk_preview": "Estimated Detection Risk",
     "chance_detection": "chance of detection",
     "dangerous": "DANGEROUS!",
-    "consider_lower": "Consider lower amount"
+    "consider_lower": "Consider lower amount",
+    "select_card": "Select a Card for This Transaction",
+    "select_card_first": "Select a Card First",
+    "switch_hint": "Switching to a different card reduces heat by",
+    "fresh": "Fresh",
+    "switched_card": "Switched card!",
+    "cards_left": "cards left",
+    "no_cards": "No Tested Cards!",
+    "no_cards_desc": "You have no tested cards left. Complete round with current earnings.",
+    "try_another_card": "Try Another Card",
+    "no_more_cards": "No more cards available.",
+    "to_payout": "to your payout",
+    "lucky": "Lucky!",
+    "gift_card_code": "Gift card code",
+    "approved": "APPROVED!",
+    "declined": "DECLINED",
+    "manual_review": "MANUAL REVIEW",
+    "flagged_for_review": "Order flagged for human review.",
+    "transaction_blocked": "Transaction blocked. Card burned.",
+    "wait_risky": "Wait (Risky)",
+    "cancel_safe": "Cancel (Safe)"
   },
   "fingerprint": {
     "match_victim": "Clone Victim's Fingerprint",
     "match_victim_desc": "Uses stealer logs data. IP, timezone, browser must all match.",
-    "common": "Common Identity",
+    "common": "Common Fingerprint",
     "common_desc": "Windows 11 + Chrome + US East Coast. Blend in with millions of users.",
     "rotating": "Rapidly Rotating",
     "rotating_desc": "New fingerprint every transaction. Hard to build a profile on you.",
     "unique_generator": "Fingerprint Generator",
     "unique_generator_desc": "Auto-generates unique but believable fingerprints per account",
-    "persistent": "Persistent Identity",
+    "persistent": "Persistent Fingerprint",
     "persistent_desc": "Maintains consistent fingerprint across all sessions. Builds trust score over time.",
     "headline_match": "🎭 Match Victim's Fingerprint",
     "headline_blend": "🌐 Blend In With Common Users",
-    "headline_unique": "🎲 Generate Unique Identity",
-    "headline_consistent": "👤 Maintain Consistent Identity",
+    "headline_unique": "🎲 Generate Unique Fingerprint",
+    "headline_consistent": "👤 Maintain Consistent Fingerprint",
+    "victim_fp": "Victim's Fingerprint",
+    "victim_fp_desc": "Uses fullz data to mimic the cardholder's digital fingerprint. Moderate cost & risk.",
     "configured": "Fingerprint configured!",
     "what_is": "What is a Fingerprint?",
     "definition": "A fingerprint is a combination of your internet identifiers: IP address, browser user-agent, screen resolution, timezone, installed fonts, etc."
-  },
-  "card_test": {
-    "goal": "GOAL: Get 1 Approved Card",
-    "goal_desc": "Each test fills the rate limiter. Don't overflow!",
-    "test_transaction": "Test Transaction",
-    "click_to_test": "Click below to test a card",
-    "card_verified": "CARD VERIFIED - Ready to proceed!",
-    "test_another": "Test Another Card",
-    "test_card": "Test Card",
-    "consecutive_declines": "Consecutive Declines",
-    "three_busted": "3 = BUSTED",
-    "approved_valid": "APPROVED - Card is valid!",
-    "soft_decline_retry": "Soft Decline - Try again!",
-    "hard_decline_flagged": "HARD DECLINE - Card flagged!"
-  },
-  "rate_limiter": {
-    "title": "Rate Limiter",
-    "each_test_adds": "Each card test adds +10%",
-    "drains_slowly": "Drains slowly over time",
-    "level": "Level",
-    "safe": "Safe",
-    "tip": "Wait between tests to let the bucket drain!"
   }
 }

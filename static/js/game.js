@@ -185,14 +185,17 @@ const GameState = {
     },
     
     /**
-     * Reset only round-specific state (keeps stats, dollars, level)
+     * Reset only round-specific state (keeps stats, dollars, crypto, inventory, level)
      */
     resetRound() {
-        // Keep persistent state
+        // Keep persistent state across rounds
         const persistent = {
             language: this.state.language,
             dollars: this.state.dollars,
+            cryptoBalance: this.state.cryptoBalance,
+            cryptoType: this.state.cryptoType,
             level: this.state.level,
+            inventory: [...(this.state.inventory || [])],
             roundsPlayed: this.state.roundsPlayed,
             roundsWon: this.state.roundsWon,
             totalEarnings: this.state.totalEarnings,
@@ -200,7 +203,7 @@ const GameState = {
             startedAt: this.state.startedAt
         };
         
-        // Reset round-specific state
+        // Reset round-specific state (scheme, tor, proxy, fingerprint, etc.)
         this.state = {
             ...this.getDefaults(),
             ...persistent,
@@ -527,7 +530,7 @@ window.Message = MessageSystem;
 const GameEngine = {
     
     startNewGame() {
-        // Show theme selector first
+        // Always show theme picker so player can choose their experience
         if (typeof ThemeManager !== 'undefined') {
             ThemeManager.onConfirm = null;
             ThemeManager.showThemeSelector();
@@ -625,6 +628,12 @@ const GameEngine = {
         // Check for level up before resetting
         this.checkLevelUp();
         
+        // Process item expiration (tested cards etc. with expiresIn: 1 expire after this round)
+        const expiredItems = GameState.processItemExpiration();
+        if (expiredItems.length > 0) {
+            Message.warning(`${t('messages.items_expired', 'Items expired')}: ${expiredItems.join(', ')}`);
+        }
+        
         // Reset only round-specific state (keeps dollars, level, stats)
         GameState.resetRound();
         
@@ -672,6 +681,19 @@ const GameEngine = {
                 Message.success(`${t('messages.level_up', 'Level Up!')} ${levels[newLevel].display}`);
             }
         }
+    },
+    
+    /**
+     * Continue playing after being busted (keeps inventory, dollars, crypto)
+     * Goes directly to Phase 1 so the player can pick a new scheme immediately
+     */
+    continueAfterBust() {
+        // Process item expiration (tested cards expire between rounds)
+        GameState.processItemExpiration();
+        
+        GameState.resetRound();
+        GameState.set('phase', 'reconnaissance');
+        this.showPhase('reconnaissance');
     },
     
     getBusted(reason) {
